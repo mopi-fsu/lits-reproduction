@@ -28,8 +28,16 @@
 - Add ablations for HPT, compact leaves, and subtree selection.
 - Add concurrency only after single-threaded correctness is established.
 
-The skeleton is complete. Milestone 2 includes prefix utilities, GPKL, local GPKL,
-rolling-hash HPT training, Algorithm 1 string-CDF prediction, local linear models,
-core ownership/validation, routing helpers, empty/single-record operations, and
-compact-leaf insert/lookup/scan with simple sorted storage, with correctness tests.
-Multi-record integration, PMSS, and other algorithms remain stubs.
+The first integrated single-threaded index now supports multi-record bulkload,
+lookup, insert, update, erase, ordered scans, promotion, and rebuilding, with
+seeded differential checks against `std::map`. It combines HPT/local prediction
+and compact leaves. The fallback is still a portable byte trie rather than HOT;
+structure selection uses fixed rules rather than PMSS.
+
+PMSS interpolation and selection are implemented and tested with artificial
+calibration tables. Real LIT/HOT calibration and connection to the core remain
+pending. The optional ART adapter and runner support synthetic smoke runs and
+share deterministic dataset/query preparation code. HOT and SIndex adapters,
+the LITS benchmark runner, real dataset experiments, and report results remain
+pending. Current example and smoke runs demonstrate functionality, not complete
+LITS paper performance.
