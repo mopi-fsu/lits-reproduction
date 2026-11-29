@@ -31,13 +31,14 @@
 The first integrated single-threaded index now supports multi-record bulkload,
 lookup, insert, update, erase, ordered scans, promotion, and rebuilding, with
 seeded differential checks against `std::map`. It combines HPT/local prediction
-and compact leaves. The fallback is still a portable byte trie rather than HOT;
-structure selection uses fixed rules rather than PMSS.
+and compact leaves. The fallback now uses the authors' single-threaded HOT behind `HotTrie`
+when enabled; a portable map backend is available for compatibility only.
+Structure selection still uses fixed rules rather than PMSS.
 
 PMSS interpolation and selection are implemented and tested with artificial
 calibration tables. Real LIT/HOT calibration and connection to the core remain
 pending. The optional ART adapter and runner support synthetic smoke runs and
-share deterministic dataset/query preparation code. HOT and SIndex adapters,
+share deterministic dataset/query preparation code. A reproducible standalone HOT benchmark adapter and SIndex adapter,
 the LITS benchmark runner, real dataset experiments, and report results remain
 pending. Current example and smoke runs demonstrate functionality, not complete
 LITS paper performance.

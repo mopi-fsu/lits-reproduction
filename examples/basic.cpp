@@ -5,8 +5,8 @@
 #include <vector>
 
 // Small tour of the single-threaded LITS reproduction index. This is a usage
-// example, not a benchmark: the index uses a portable subtrie stand-in for HOT and
-// fixed structure rules in place of PMSS, so its timings are not LITS results.
+// example, not a benchmark: the configured HOT backend handles fallback groups, while
+// structure selection uses fixed rules in place of PMSS. This is not a benchmark.
 int main() {
     lits::LitsIndex index;
 

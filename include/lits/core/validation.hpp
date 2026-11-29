@@ -7,7 +7,8 @@
 
 namespace lits {
 
-// Supported key: nonempty, every byte in 1..127 (so no embedded NUL, no high bytes).
+// Supported key: nonempty, at most `max_key_length` (254) bytes, every byte in 1..127
+// (so no embedded NUL, no high bytes).
 bool is_supported_key(std::string_view key) noexcept;
 
 // Throws std::invalid_argument naming `what` and the reason.

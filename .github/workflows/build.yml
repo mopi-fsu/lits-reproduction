@@ -11,10 +11,14 @@ jobs:
     strategy:
       matrix:
         build_type: [Debug, Release]
+        # ON: real HOT (needs AVX2 + BMI2). OFF: portable std::map stand-in.
+        use_hot: ["ON", "OFF"]
     steps:
       - uses: actions/checkout@v4
+      - name: CPU features (HOT needs avx2 and bmi2)
+        run: grep -o -w -E 'avx2|bmi2' /proc/cpuinfo | sort -u
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} -DLITS_USE_HOT=${{ matrix.use_hot }}
       - name: Build
         run: cmake --build build --parallel 2
       - name: Run correctness tests

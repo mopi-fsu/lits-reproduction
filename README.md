@@ -3,7 +3,7 @@
 An independent course implementation and experimental reproduction of
 **LITS: An Optimized Learned Index for Strings** (Yang and Chen, PVLDB 2024).
 
-**Status: model prediction, initial core, and compact leaf implemented.** Prefix
+**Status: model prediction, initial core, compact leaf, and HOT subtrie implemented.** Prefix
 length, GPKL, local GPKL, HPT training/string-CDF prediction, local linear prediction,
 core ownership/validation, routing helpers, empty/single-record index operations,
 and compact-leaf insert/lookup/scan have correctness tests. The compact leaf uses
@@ -49,6 +49,13 @@ cmake --build build --parallel 2
 ./build/lits_example
 ctest --test-dir build --output-on-failure
 ```
+
+**HOT subtries.** The authors' single-threaded HOT is vendored in `third_party/hot/`.
+On Linux x86-64 with GCC/Clang it is used by default and needs a CPU with AVX2 and
+BMI2 (Haswell or newer); only `src/hot/hot_trie_hot.cpp` is compiled with
+`-march=${LITS_HOT_ARCH}` (default `haswell`). On other platforms, or with
+`-DLITS_USE_HOT=OFF`, a portable `std::map` stand-in is built instead, and its
+timings must not be reported as HOT/LITS results. Keys are limited to 254 bytes.
 
 Use a separate `build-release` directory and `-DCMAKE_BUILD_TYPE=Release` for
 future benchmarks. GitHub Actions builds both configurations, runs the GPKL,

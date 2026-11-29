@@ -114,28 +114,15 @@ std::optional<Slot> try_build_learned(Range r, const Hpt& hpt) {
     return Slot::learned(std::move(node));
 }
 
-// Always makes progress: the group's common prefix is maximal, so either one key
-// equals the prefix or at least two distinct next bytes exist; every child is
-// strictly smaller than the group.
-Slot build_subtrie(Range r, const Hpt* hpt) {
-    const std::size_t n = r.count;
+// Always terminates: the subtrie is flat, so the whole group goes into one HotTrie.
+Slot build_subtrie(Range r) {
     auto node = std::make_unique<HotSubtrie>();
-    const std::size_t p = common_prefix_length(r[0].key, r[n - 1].key);
-    node->prefix = r[0].key.substr(0, p);
-    node->count = node->built_count = n;
-
-    std::size_t i = 0;
-    if (r[0].key.size() == p) {
-        node->terminal = r[0];
-        i = 1;
+    for (std::size_t i = 0; i < r.count; ++i) {
+        if (!node->trie.insert(r[i].key, r[i].value)) {
+            internal_error("subtrie build rejected a record");
+        }
     }
-    while (i < n) {
-        const auto byte = static_cast<unsigned char>(r[i].key[p]);
-        std::size_t j = i + 1;
-        while (j < n && static_cast<unsigned char>(r[j].key[p]) == byte) ++j;
-        node->children.emplace_back(byte, build_group(r.sub(i, j), hpt));
-        i = j;
-    }
+    node->built_count = r.count;
     return Slot::hot(std::move(node));
 }
 
@@ -145,7 +132,7 @@ Slot build_group(Range r, const Hpt* hpt) {
     if (r.count <= compact_leaf_capacity) return make_leaf(r);
     if (hpt == nullptr) internal_error("group needs a model but no HPT is trained");
     if (auto learned = try_build_learned(r, *hpt)) return std::move(*learned);
-    return build_subtrie(r, hpt);
+    return build_subtrie(r);
 }
 
 std::unique_ptr<Hpt> train_hpt(const Records& sorted) {
@@ -159,52 +146,20 @@ std::unique_ptr<Hpt> train_hpt(const Records& sorted) {
 
 // ----------------------------------------------------------------- routing --
 
-// The child slot of an internal node that could hold `key`, or nullptr when the
-// key cannot be below it (outside the prefix, or no child for its next byte).
-// A subtrie's terminal key is handled by the caller.
+// The child slot of a learned node that holds `key` (routing is exact, see route_slot).
 template <class SlotT>
-SlotT* child_for(SlotT& slot, std::string_view key, const Hpt* hpt) {
-    if (slot.kind() == NodeKind::learned_node) {
-        auto& node = slot.learned_node();
-        return &node.slots[route_slot(node, key, hpt)];
-    }
-    auto& node = slot.hot_subtrie();
-    const std::size_t p = node.prefix.size();
-    if (key.size() <= p || key.compare(0, p, node.prefix) != 0) return nullptr;
-    const auto byte = static_cast<unsigned char>(key[p]);
-    auto it = std::lower_bound(node.children.begin(), node.children.end(), byte,
-                               [](const auto& entry, unsigned char b) { return entry.first < b; });
-    if (it == node.children.end() || it->first != byte) return nullptr;
-    return &it->second;
+SlotT& child_for(SlotT& slot, std::string_view key, const Hpt* hpt) {
+    auto& node = slot.learned_node();
+    return node.slots[route_slot(node, key, hpt)];
 }
 
+// Walks down the learned nodes to the slot that would hold `key`: an empty slot, a
+// single_record, a compact_leaf, or a hot_subtrie. Callers dispatch on its kind.
 template <class SlotT>
-struct Target {
-    SlotT* slot = nullptr;  // a single_record, a compact_leaf, or (terminal) a subtrie
-    bool terminal = false;  // the key is the subtrie's own terminal key
-};
-
-// Walks down to the slot that would hold `key`. A null slot means a certain miss.
-template <class SlotT>
-Target<SlotT> locate(SlotT& root, std::string_view key, const Hpt* hpt) {
+SlotT& locate(SlotT& root, std::string_view key, const Hpt* hpt) {
     SlotT* cur = &root;
-    while (cur != nullptr) {
-        switch (cur->kind()) {
-        case NodeKind::empty:
-            return {};
-        case NodeKind::single_record:
-        case NodeKind::compact_leaf:
-            return {cur, false};
-        case NodeKind::hot_subtrie:
-            if (key == std::string_view(cur->hot_subtrie().prefix)) return {cur, true};
-            cur = child_for(*cur, key, hpt);
-            break;
-        case NodeKind::learned_node:
-            cur = child_for(*cur, key, hpt);
-            break;
-        }
-    }
-    return {};
+    while (cur->kind() == NodeKind::learned_node) cur = &child_for(*cur, key, hpt);
+    return *cur;
 }
 
 // -------------------------------------------------------------- leaf upkeep --
@@ -247,31 +202,9 @@ void collect(const Slot& slot, std::string_view lower, std::size_t limit, Record
         }
         return;
     }
-    case NodeKind::hot_subtrie: {
-        const HotSubtrie& node = slot.hot_subtrie();
-        bool bounded = false;
-        unsigned char bound_byte = 0;
-        if (!lower.empty()) {
-            switch (relate_to_prefix(node.prefix, lower)) {
-            case PrefixRelation::above: return;
-            case PrefixRelation::below: break;
-            case PrefixRelation::within:
-                if (lower.size() > node.prefix.size()) {
-                    bounded = true;
-                    bound_byte = static_cast<unsigned char>(lower[node.prefix.size()]);
-                }
-                break;
-            }
-        }
-        if (!bounded && node.terminal) out.push_back(*node.terminal); // key == prefix sorts first
-        for (const auto& [byte, child] : node.children) {
-            if (out.size() >= limit) break;
-            if (bounded && byte < bound_byte) continue;
-            collect(child, (bounded && byte == bound_byte) ? lower : std::string_view{}, limit,
-                    out, hpt);
-        }
+    case NodeKind::hot_subtrie:
+        slot.hot_subtrie().trie.scan(lower, limit - out.size(), out);
         return;
-    }
     }
 }
 
@@ -279,18 +212,14 @@ std::size_t count_kind(const Slot& slot, NodeKind kind) {
     std::size_t total = slot.kind() == kind ? 1 : 0;
     if (slot.kind() == NodeKind::learned_node) {
         for (const Slot& child : slot.learned_node().slots) total += count_kind(child, kind);
-    } else if (slot.kind() == NodeKind::hot_subtrie) {
-        for (const auto& entry : slot.hot_subtrie().children) {
-            total += count_kind(entry.second, kind);
-        }
     }
-    return total;
+    return total; // a hot_subtrie is flat: it has no child slots
 }
 
 // Records below an internal slot (0 for other kinds); used for resizing decisions.
 std::size_t subtree_count(const Slot& slot) {
     if (slot.kind() == NodeKind::learned_node) return slot.learned_node().count;
-    if (slot.kind() == NodeKind::hot_subtrie) return slot.hot_subtrie().count;
+    if (slot.kind() == NodeKind::hot_subtrie) return slot.hot_subtrie().trie.size();
     return 0;
 }
 
@@ -327,25 +256,14 @@ bool erase_at(Slot& slot, std::string_view key, const Hpt* hpt) {
         return true;
     }
     case NodeKind::learned_node:
-    case NodeKind::hot_subtrie: {
-        if (slot.kind() == NodeKind::hot_subtrie &&
-            key == std::string_view(slot.hot_subtrie().prefix)) {
-            HotSubtrie& node = slot.hot_subtrie();
-            if (!node.terminal) return false;
-            node.terminal.reset();
-            --node.count;
-        } else {
-            Slot* child = child_for(slot, key, hpt);
-            if (child == nullptr || !erase_at(*child, key, hpt)) return false;
-            if (slot.kind() == NodeKind::learned_node) {
-                --slot.learned_node().count;
-            } else {
-                --slot.hot_subtrie().count;
-            }
-        }
+        if (!erase_at(child_for(slot, key, hpt), key, hpt)) return false;
+        --slot.learned_node().count;
         collapse_if_small(slot, hpt);
         return true;
-    }
+    case NodeKind::hot_subtrie:
+        if (!slot.hot_subtrie().trie.erase(key)) return false;
+        collapse_if_small(slot, hpt);
+        return true;
     }
     internal_error("unknown NodeKind");
 }
@@ -371,7 +289,7 @@ void LitsIndex::grow_if_doubled(Slot& slot) {
         count = slot.learned_node().count;
         built = slot.learned_node().built_count;
     } else if (slot.kind() == NodeKind::hot_subtrie) {
-        count = slot.hot_subtrie().count;
+        count = slot.hot_subtrie().trie.size();
         built = slot.hot_subtrie().built_count;
     }
     if (built > 0 && count >= 2 * built) rebuild(slot, hpt_.get());
@@ -395,18 +313,21 @@ void LitsIndex::bulkload(const Records& records) {
 
 std::optional<Value> LitsIndex::lookup(std::string_view key) const {
     validate_key(key, "lookup key");
-    const auto target = locate(root_, key, hpt_.get());
-    if (target.slot == nullptr) return std::nullopt;
-    if (target.terminal) {
-        const auto& terminal = target.slot->hot_subtrie().terminal;
-        if (terminal) return terminal->value;
+    const Slot& target = locate(root_, key, hpt_.get());
+    switch (target.kind()) {
+    case NodeKind::empty:
         return std::nullopt;
-    }
-    if (target.slot->kind() == NodeKind::single_record) {
-        if (target.slot->record().key == key) return target.slot->record().value;
+    case NodeKind::single_record:
+        if (target.record().key == key) return target.record().value;
         return std::nullopt;
+    case NodeKind::compact_leaf:
+        return target.compact_leaf().lookup(key);
+    case NodeKind::hot_subtrie:
+        return target.hot_subtrie().trie.lookup(key);
+    case NodeKind::learned_node:
+        break; // locate() never stops at a learned node
     }
-    return target.slot->compact_leaf().lookup(key);
+    internal_error("lookup ended at a learned node");
 }
 
 bool LitsIndex::insert(std::string_view key, Value value) {
@@ -452,83 +373,41 @@ bool LitsIndex::insert_at(Slot& slot, std::string_view key, Value value) {
         return true;
     }
 
-    case NodeKind::hot_subtrie: {
-        HotSubtrie& node = slot.hot_subtrie();
-        const std::size_t p = node.prefix.size();
-        const std::size_t lcp = common_prefix_length(node.prefix, key);
-        if (lcp < p) {
-            // Split: a new parent holds the shorter shared prefix. Allocate first,
-            // then move, so a failure cannot lose the existing subtree.
-            auto parent = std::make_unique<HotSubtrie>();
-            parent->prefix = node.prefix.substr(0, lcp);
-            parent->count = parent->built_count = node.count + 1;
-            const auto old_byte = static_cast<unsigned char>(node.prefix[lcp]);
-            Slot fresh;
-            std::optional<Record> terminal;
-            if (key.size() == lcp) {
-                terminal = Record{std::string(key), value};
-            } else {
-                fresh = Slot::single(key, value);
-            }
-            parent->children.reserve(2);
-            parent->terminal = std::move(terminal);
-            const bool new_first = key.size() > lcp && static_cast<unsigned char>(key[lcp]) < old_byte;
-            if (key.size() > lcp && new_first) {
-                parent->children.emplace_back(static_cast<unsigned char>(key[lcp]), std::move(fresh));
-            }
-            parent->children.emplace_back(old_byte, std::move(slot));
-            if (key.size() > lcp && !new_first) {
-                parent->children.emplace_back(static_cast<unsigned char>(key[lcp]), std::move(fresh));
-            }
-            slot = Slot::hot(std::move(parent));
-            return true;
-        }
-        if (key.size() == p) {
-            if (node.terminal) return false;
-            node.terminal = Record{std::string(key), value};
-            ++node.count;
-            grow_if_doubled(slot);
-            return true;
-        }
-        const auto byte = static_cast<unsigned char>(key[p]);
-        auto it = std::lower_bound(node.children.begin(), node.children.end(), byte,
-                                   [](const auto& entry, unsigned char b) { return entry.first < b; });
-        if (it == node.children.end() || it->first != byte) {
-            it = node.children.emplace(it, byte, Slot());
-        }
-        if (!insert_at(it->second, key, value)) return false;
-        ++node.count;
+    case NodeKind::hot_subtrie:
+        if (!slot.hot_subtrie().trie.insert(key, value)) return false;
         grow_if_doubled(slot);
         return true;
-    }
     }
     internal_error("unknown NodeKind");
 }
 
 bool LitsIndex::update(std::string_view key, Value value) {
     validate_key(key, "update key");
-    const auto target = locate(root_, key, hpt_.get());
-    if (target.slot == nullptr) return false;
-    if (target.terminal) {
-        auto& terminal = target.slot->hot_subtrie().terminal;
-        if (!terminal) return false;
-        terminal->value = value;
+    Slot& target = locate(root_, key, hpt_.get());
+    switch (target.kind()) {
+    case NodeKind::empty:
+        return false;
+    case NodeKind::single_record:
+        if (target.record().key != key) return false;
+        target.record().value = value;
         return true;
-    }
-    if (target.slot->kind() == NodeKind::single_record) {
-        if (target.slot->record().key != key) return false;
-        target.slot->record().value = value;
-        return true;
-    }
-    Records records = leaf_records(*target.slot);
-    for (Record& rec : records) {
-        if (rec.key == key) {
-            rec.value = value;
-            *target.slot = shrink_to(records);
-            return true;
+    case NodeKind::compact_leaf: {
+        Records records = leaf_records(target);
+        for (Record& rec : records) {
+            if (rec.key == key) {
+                rec.value = value;
+                target = shrink_to(records);
+                return true;
+            }
         }
+        return false;
     }
-    return false;
+    case NodeKind::hot_subtrie:
+        return target.hot_subtrie().trie.update(key, value);
+    case NodeKind::learned_node:
+        break; // locate() never stops at a learned node
+    }
+    internal_error("update ended at a learned node");
 }
 
 bool LitsIndex::erase(std::string_view key) {

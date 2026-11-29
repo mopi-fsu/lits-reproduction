@@ -1,5 +1,6 @@
 #pragma once
 
+#include "lits/hot/hot_trie.hpp"
 #include "lits/leaf/compact_leaf.hpp"
 #include "lits/model/hpt.hpp"
 #include "lits/types.hpp"
@@ -19,7 +20,7 @@ enum class NodeKind {
     single_record, // exactly one record, key owned inline by the slot
     learned_node,  // model + child slots; children are routed by prediction
     compact_leaf,  // up to compact_leaf_capacity records (Oyshi's CompactLeaf)
-    hot_subtrie    // fallback subtrie for hard key ranges (not yet designed)
+    hot_subtrie    // flat HOT subtrie for key ranges the model cannot separate
 };
 
 const char* to_string(NodeKind kind) noexcept;
@@ -93,19 +94,15 @@ struct LearnedNode {
     std::size_t built_count = 0;
 };
 
-// Portable stand-in for the paper's HOT subtrie: a byte-wise compressed trie node.
-// It is NOT the HOT library (no SIMD, no height-optimized layout); it exists so
-// bulkload always terminates and stays correct when the model cannot separate a
-// group of keys. Do not report its performance as LITS/HOT results.
+// The paper's HOT subtrie, used when the model cannot separate a group of keys. It is
+// flat: one HotTrie holds every record of the group, with no child slots. With
+// LITS_USE_HOT=ON the HotTrie is the authors' HOT library; otherwise it is a portable
+// std::map stand-in (see HotTrie::backend()) whose performance must not be reported
+// as HOT/LITS results.
 struct HotSubtrie {
-    // Absolute: bytes shared by every key below this node, from the key start.
-    std::string prefix;
-    // The stored key equal to `prefix`, if any (a key that prefixes the others).
-    std::optional<Record> terminal;
-    // Sorted by byte; the byte is key[prefix.size()] for every key in that child.
-    std::vector<std::pair<unsigned char, Slot>> children;
-    // Same meaning as in LearnedNode (includes the terminal record).
-    std::size_t count = 0;
+    HotTrie trie;
+    // Records in `trie` when the subtrie was built; the number now is `trie.size()`.
+    // The index rebuilds the subtrie when the size doubles it (like LearnedNode).
     std::size_t built_count = 0;
 };
 

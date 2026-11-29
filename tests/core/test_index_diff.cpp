@@ -129,14 +129,17 @@ static void test_structure_kinds() {
 }
 
 // Keys a, aa, aaa, ... have equal or nearly equal CDFs: the model cannot separate
-// them, so the subtrie fallback must still produce a correct index.
+// them, so the subtrie fallback must still produce a correct index. The longest
+// key is the index's limit (lits::max_key_length = 254 bytes).
 static void test_degenerate_fallback() {
     Ref ref;
-    for (std::size_t len = 1; len <= 300; ++len) ref.emplace(std::string(len, 'a'), len);
+    for (std::size_t len = 1; len <= lits::max_key_length; ++len) {
+        ref.emplace(std::string(len, 'a'), len);
+    }
     std::mt19937_64 rng((3) + g_seed_offset);
     LitsIndex idx;
     idx.bulkload(to_records(ref));
-    CHECK(matches(idx, ref, rng, 1, 300));
+    CHECK(matches(idx, ref, rng, 1, lits::max_key_length));
     CHECK(idx.node_count(NodeKind::hot_subtrie) >= 1);
 
     // And keys that differ only in the last byte, many sharing a long prefix.
