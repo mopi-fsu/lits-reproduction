@@ -54,6 +54,13 @@ HPT training/prediction, local model, compact leaf, core, and routing tests, and
 runs the scaffold executable.
 Multi-record index integration is not implemented or covered yet.
 
+## Baselines
+
+The ART baseline (upstream libart, issue #12) builds with `-DLITS_WITH_ART=ON`
+and has been run on synthetic keys only, not yet on the paper's datasets; see
+[benchmarks/adapters/art](benchmarks/adapters/art/README.md) and
+[benchmarks/README.md](benchmarks/README.md) for the shared input format.
+
 ## Layout
 
 ```text
