@@ -6,6 +6,7 @@
 
 #include <iostream>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <type_traits>
@@ -56,6 +57,27 @@ static void test_key_validation() {
     CHECK(!lits::is_supported_key("caf\xc3\xa9")); // UTF-8 is out of scope for now
     CHECK(!lits::is_supported_key("\x80"));
     CHECK_THROWS(std::invalid_argument, lits::validate_key("", "k"));
+
+    // HOT cannot distinguish keys longer than 254 bytes, so the index rejects them
+    // everywhere (the same on every backend) instead of silently truncating.
+    const std::string longest(lits::max_key_length, 'a');
+    const std::string too_long(lits::max_key_length + 1, 'a');
+    CHECK(lits::max_key_length == 254);
+    CHECK(lits::is_supported_key(longest));
+    CHECK(!lits::is_supported_key(too_long));
+    CHECK_THROWS(std::invalid_argument, lits::validate_key(too_long, "k"));
+
+    LitsIndex idx;
+    CHECK(idx.insert(longest, 1));
+    CHECK(idx.lookup(longest) == std::optional<lits::Value>(1));
+    CHECK_THROWS(std::invalid_argument, idx.insert(too_long, 2));
+    CHECK_THROWS(std::invalid_argument, idx.lookup(too_long));
+    CHECK_THROWS(std::invalid_argument, idx.update(too_long, 2));
+    CHECK_THROWS(std::invalid_argument, idx.erase(too_long));
+    CHECK_THROWS(std::invalid_argument, idx.scan(too_long, 5));
+    CHECK_THROWS(std::invalid_argument,
+                 idx.bulkload(std::vector<Record>{{"a", 1}, {too_long, 2}}));
+    CHECK(idx.size() == 1); // rejected input changed nothing
 }
 
 static void test_bulkload_validation() {

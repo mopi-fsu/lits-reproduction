@@ -5,7 +5,9 @@ changes through a PR involving the affected module leads.
 
 ## Keys, values, and ownership
 
-- Initial keys: nonempty strings containing only bytes 1..127; no embedded NUL.
+- Initial keys: nonempty strings of at most 254 bytes (`lits::max_key_length`)
+  containing only bytes 1..127; no embedded NUL. The length limit comes from HOT's
+  255-byte C-string key area and applies to every build, with or without HOT.
   Reject unsupported input instead of silently truncating it. Broader byte/UTF-8
   support is a later explicit change. Ordering is lexicographic byte order.
 - Values are unsigned 64-bit integers. Zero is valid; use `std::optional` for misses.
@@ -156,7 +158,7 @@ Keep the behavior and tests of the current leaf when the layout changes.
 - (Settled in the core: a `domain_error` from `LocalLinearModel::fit`, non-monotone CDFs,
   or no-progress partitions fall back to the subtrie stand-in; see "Structure and building".)
 - PMSS table format, calibration hardware, and interpolation at/outside bounds.
-- The real HOT subtrie (the core currently uses a portable stand-in) and its ownership.
+- (Settled in the core: the real HOT is integrated behind `HotTrie`; see "HOT subtrie".)
 - Leaf kv-entry sharing and a native leaf update/erase (core rebuilds the leaf for now).
 
 Remaining method stubs throw `std::logic_error`. Replace a stub only when its
@@ -170,7 +172,8 @@ A `Slot` (`include/lits/core/node.hpp`) is one tree position and holds exactly o
 `NodeKind`: `empty`, `single_record`, `learned_node`, `compact_leaf`, `hot_subtrie`.
 A `LearnedNode` has a confirmed common `prefix`, a `LocalLinearModel`, and a
 `vector<Slot>` of children whose size is the model's `slot_count`.
-`HotSubtrie` is an empty placeholder until subtrie ownership is decided.
+A `HotSubtrie` owns one flat `HotTrie` holding every record of its group (see
+"HOT subtrie" below); it has no child slots.
 
 ### Ownership, cleanup, copy/move
 
@@ -216,11 +219,13 @@ GPKL are not used yet because `Pmss::choose` is uncalibrated and throws):
   `learned_node`: `prefix` = the group's common prefix, `model` = `fit(min_cdf,
   max_cdf)` over the group, `slot_count` = the group size. Keys are partitioned by
   predicted slot and each slot is built recursively (a slot collision recurses).
-- Fallback to the `hot_subtrie` stand-in when the model cannot be used for a group:
-  `fit` throws `domain_error` (equal/too-close CDFs), CDFs are not non-decreasing in
-  key order, or every key predicts the same slot (no progress). The fallback is a
-  portable byte-wise compressed trie, **not the HOT library**; it guarantees
-  termination and correctness only. Its performance must not be reported as HOT/LITS.
+- Fallback to a `hot_subtrie` when the model cannot be used for a group: `fit` throws
+  `domain_error` (equal/too-close CDFs), CDFs are not non-decreasing in key order, or
+  every key predicts the same slot (no progress). The whole group is inserted into one
+  flat `HotTrie`, so building always terminates. With `LITS_USE_HOT=ON` that is the
+  authors' HOT; with `OFF` it is a portable `std::map` stand-in whose performance must
+  not be reported as HOT/LITS (check `HotTrie::backend()`). PMSS will later decide
+  between a learned node and a subtrie; until then the fixed rules above apply.
 - One `Hpt` is trained per tree and is never retrained while learned nodes exist
   (that would change every node's routing). If an index grew from a small leaf
   without one, it is trained on the first promoted leaf's records.
@@ -241,9 +246,8 @@ GPKL are not used yet because `Pmss::choose` is uncalibrated and throws):
 5. Dispatch on the slot kind: `empty` -> miss (insert places a `single_record`);
    `single_record` -> compare keys (insert of a different key makes a two-key
    `compact_leaf`); `compact_leaf` -> leaf operation (insert reports `full` -> promote:
-   drain with `scan`, add the key, rebuild the group); `learned_node` / `hot_subtrie`
-   -> descend. A subtrie routes by the byte at `prefix.size()` and keeps the key equal
-   to its prefix as a terminal record.
+   drain with `scan`, add the key, rebuild the group); `learned_node` -> descend;
+   `hot_subtrie` -> the operation runs inside its `HotTrie` (no further routing).
 
 ### Operations
 
@@ -251,7 +255,7 @@ GPKL are not used yet because `Pmss::choose` is uncalibrated and throws):
 | --- | --- |
 | `bulkload` | All sizes. Invalid input throws and changes nothing; empty clears; repeated bulkload replaces. |
 | `lookup` / `update` | Descend by routing; leaf update rebuilds the leaf (<= 16 records) via `scan` + `insert`, since `CompactLeaf` has no update yet. |
-| `insert` | Empty/single/leaf/learned/subtrie; promotes a full leaf; splits a subtrie on a shorter shared prefix. Routing boundaries are fixed at build time, so inserts never change them. |
+| `insert` | Empty/single/leaf/learned/subtrie; promotes a full leaf; a subtrie inserts into its `HotTrie`. Routing boundaries are fixed at build time, so inserts never change them. |
 | `erase` | Removes the record; a leaf shrinks (to a single record at 1 key). An internal node whose record count falls to `compact_leaf_capacity` or less is collapsed into a leaf/single record/empty, recursively up the path. |
 | resizing | Each learned node and subtrie keeps `count` and `built_count`. When an insert makes `count >= 2 * built_count` the node is rebuilt from its records (new slot count and model); doubling keeps this amortized O(1) per insert. The global `Hpt` is not retrained. |
 | `scan` | In-order traversal from the inclusive lower bound; with exact routing only the first slot of each learned node needs the bound. |
@@ -269,6 +273,39 @@ GPKL are not used yet because `Pmss::choose` is uncalibrated and throws):
   for a fast guess, so this affects speed at slot boundaries, not correctness.
 - Leaf update/erase rebuild the leaf; a native leaf API (and the kv-entry/h-pointer
   design in the leaf plan) would remove that.
-- Recursion depth follows tree depth; adversarial keys such as `a`, `aa`, `aaa`, ...
-  of unbounded length produce a deep subtrie chain.
-- Single-threaded only; no concurrency yet. Scan materializes records.
+- Keys are limited to 254 bytes (HOT's key area); longer keys are rejected.
+- Single-threaded only, by decision: the HOT integration uses the authors' single-threaded
+  HOT (no ROWEX). Scan materializes records.
+
+## HOT subtrie (Bach)
+
+**Source.** The authors' single-threaded HOT, <https://github.com/speedskater/hot>,
+vendored unmodified in `third_party/hot/` (ISC license; commit and file mapping in
+`third_party/hot/README.md`). The LITS authors use the same code.
+
+**Boundary.** `lits::HotTrie` (`include/lits/hot/hot_trie.hpp`) is the only interface the
+core sees: `insert`, `lookup`, `update`, `erase`, `scan(lower, limit, out)`, `size`.
+Only `src/hot/hot_trie_hot.cpp` includes HOT headers, so the AVX2/BMI2 flags apply to
+one translation unit. HOT indexes 63-bit tuple ids; we store a pointer to an `Entry`
+(owned key bytes + value) and give HOT a key extractor returning `entry->key.c_str()`.
+The trie owns its entries: it frees them on erase and in its destructor (HOT never
+frees what its ids point to). Update changes the entry in place.
+
+**Build option.** `LITS_USE_HOT` (default ON on Linux x86-64 with GCC/Clang, else OFF)
+selects the backend. ON needs an x86-64 CPU with AVX2 and BMI2 (Haswell or newer) and
+compiles that one file with `-march=${LITS_HOT_ARCH}` (default `haswell`; use `native`
+on the benchmark server if preferred). OFF builds a portable `std::map` backend behind
+the same interface so the project still builds elsewhere (including Windows/macOS); CI
+runs both. Record `HotTrie::backend()` with every benchmark result.
+
+**Constraints inherited from HOT.** Keys are C strings in a 255-byte area, so the index
+limit is 254 bytes; keys with a NUL are impossible (already excluded). Order is byte
+order, so prefix keys sort first, matching the rest of the index.
+
+**Known upstream quirk.** HOT's `lower_bound` on a trie with exactly one entry compares
+in the wrong direction; `HotTrie::scan` answers that case itself. `tests/hot` compares
+`HotTrie` to a `std::map` reference over random operations, prefix chains, 254-byte keys,
+and empty/one/two-entry tries, and runs against whichever backend was built.
+
+**Not done yet.** Real PMSS selection between learned node and subtrie, sharing
+kv-entries with compact leaves (the leaf plan above), and an iterator-based scan.

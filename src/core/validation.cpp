@@ -9,6 +9,8 @@ namespace {
 // Returns nullptr when supported, else a static reason string.
 const char* key_problem(std::string_view key) noexcept {
     if (key.empty()) return "key is empty";
+    // HOT cannot tell longer keys apart; the limit is the same for every backend.
+    if (key.size() > max_key_length) return "key is longer than 254 bytes";
     for (char c : key) {
         const auto byte = static_cast<unsigned char>(c);
         if (byte == 0) return "key contains a NUL byte";

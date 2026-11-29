@@ -13,6 +13,40 @@ target_include_directories(lits_options INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/in
 target_compile_options(lits_options INTERFACE
     $<$<CXX_COMPILER_ID:GNU,Clang>:-Wall;-Wextra;-Wpedantic>)
 
+# HOT subtrie backend. The real HOT (third_party/hot, the authors' implementation)
+# needs an x86-64 CPU with AVX2 + BMI2 and GCC/Clang on Linux, so it sits behind an
+# explicit option; otherwise a portable std::map stand-in is built. Both implement
+# lits::HotTrie, and HotTrie::backend() reports which one a binary contains.
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
+   AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$"
+   AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set(LITS_HOT_SUPPORTED ON)
+else()
+    set(LITS_HOT_SUPPORTED OFF)
+endif()
+option(LITS_USE_HOT "Use the real HOT library for HOT subtries (x86-64 AVX2/BMI2, Linux, GCC/Clang)"
+       ${LITS_HOT_SUPPORTED})
+set(LITS_HOT_ARCH "haswell" CACHE STRING
+    "-march value for the HOT translation unit only (needs AVX2 and BMI2; try native)")
+if(LITS_USE_HOT AND NOT LITS_HOT_SUPPORTED)
+    message(FATAL_ERROR "LITS_USE_HOT=ON needs Linux on x86-64 with GCC or Clang "
+                        "(found ${CMAKE_SYSTEM_NAME}/${CMAKE_SYSTEM_PROCESSOR}/"
+                        "${CMAKE_CXX_COMPILER_ID}). Configure with -DLITS_USE_HOT=OFF.")
+endif()
+
+# HOT subtrie container (Bach's core uses it; see docs/interfaces.md).
+if(LITS_USE_HOT)
+    add_library(lits_hot src/hot/hot_trie_hot.cpp)
+    # SYSTEM: the vendored headers are unmodified upstream code; keep our warnings ours.
+    target_include_directories(lits_hot SYSTEM PRIVATE third_party/hot/include)
+    target_compile_options(lits_hot PRIVATE -march=${LITS_HOT_ARCH})
+    message(STATUS "HotTrie backend: HOT (vendored), -march=${LITS_HOT_ARCH}")
+else()
+    add_library(lits_hot src/hot/hot_trie_portable.cpp)
+    message(STATUS "HotTrie backend: portable std::map stand-in (not HOT)")
+endif()
+target_link_libraries(lits_hot PUBLIC lits_options)
+
 # Opi: HPT, local prediction, GPKL, and PMSS.
 add_library(lits_model src/model/hpt.cpp src/model/gpkl.cpp src/model/pmss.cpp)
 target_link_libraries(lits_model PUBLIC lits_options)
@@ -24,7 +58,7 @@ target_link_libraries(lits_leaf PUBLIC lits_options)
 # Bach: tree structure, operations, and integration.
 add_library(lits_core src/core/index.cpp src/core/node.cpp src/core/validation.cpp
     src/core/routing.cpp)
-target_link_libraries(lits_core PUBLIC lits_model lits_leaf)
+target_link_libraries(lits_core PUBLIC lits_model lits_leaf lits_hot)
 add_library(lits::core ALIAS lits_core)
 
 add_executable(lits_example examples/basic.cpp)
@@ -53,6 +87,13 @@ if(BUILD_TESTING)
     add_executable(lits_routing_tests tests/core/test_routing.cpp)
     target_link_libraries(lits_routing_tests PRIVATE lits::core)
     add_test(NAME routing COMMAND lits_routing_tests)
+
+    add_executable(hot_trie_tests tests/hot/hot_trie_test.cpp)
+    target_link_libraries(hot_trie_tests PRIVATE lits_hot)
+    add_test(NAME hot_trie COMMAND hot_trie_tests)
+    foreach(seed 1 2 3)
+        add_test(NAME hot_trie_seed_${seed} COMMAND hot_trie_tests ${seed})
+    endforeach()
 
     add_executable(gpkl_tests tests/model/gpkl_test.cpp)
     target_link_libraries(gpkl_tests PRIVATE lits_model)
