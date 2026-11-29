@@ -8,7 +8,9 @@ length, GPKL, local GPKL, HPT training/string-CDF prediction, local linear predi
 core ownership/validation, routing helpers, empty/single-record index operations,
 and compact-leaf insert/lookup/scan have correctness tests. The compact leaf uses
 simple sorted storage, not yet the paper's h-pointer layout. Multi-record index
-operations and PMSS remain placeholders that throw `std::logic_error`.
+operations remain placeholders that throw `std::logic_error`. PMSS validates
+caller-supplied calibration and implements interpolation/selection, but real
+benchmark calibration is not yet available.
 There are no performance results yet. The benchmark entry point exits with an
 explicit not-implemented message.
 
@@ -57,9 +59,16 @@ timings must not be reported as HOT/LITS results. Keys are limited to 254 bytes.
 
 Use a separate `build-release` directory and `-DCMAKE_BUILD_TYPE=Release` for
 future benchmarks. GitHub Actions builds both configurations, runs the GPKL,
-HPT training/prediction, local model, compact leaf, core, and routing tests, and
+HPT training/prediction, local model, PMSS, compact leaf, core, and routing tests, and
 runs the scaffold executable.
 Multi-record index integration is not implemented or covered yet.
+
+## Baselines
+
+The ART baseline (upstream libart, issue #12) builds with `-DLITS_WITH_ART=ON`
+and has been run on synthetic keys only, not yet on the paper's datasets; see
+[benchmarks/adapters/art](benchmarks/adapters/art/README.md) and
+[benchmarks/README.md](benchmarks/README.md) for the shared input format.
 
 ## Layout
 

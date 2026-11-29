@@ -67,6 +67,19 @@ changes through a PR involving the affected module leads.
 - `Pmss::choose`: choose compact leaf, learned node, or HOT subtree using key
   count, hardness, and workload mix. Calibration belongs to Opi; the measurement
   runner and baseline adapters are coordinated with Oyshi.
+  Construct `Pmss` with caller-supplied `Calibration`: nonempty, strictly increasing,
+  finite/nonnegative GPKL and log2(key count) axes, and four finite/positive latency
+  tables (`lit_read`, `lit_insert`, `hot_read`, `hot_insert`) indexed as
+  `[gpkl_index][size_index]`. All four tables must share axes and latency units.
+  Values are bilinearly interpolated on these axes, with out-of-range coordinates
+  clamped to the measured boundary; single-entry axes are supported. Equation 5
+  combines each index's read/insert estimates using `read_fraction` and
+  `1-read_fraction`. Groups of 1..16 keys use compact leaves; larger groups choose
+  the lower expected latency, preferring learned nodes on a tie. Zero keys,
+  non-finite/negative GPKL, invalid workload fractions, and invalid calibration
+  throw `std::invalid_argument`; a moved-from PMSS throws `std::logic_error`.
+  No default calibration, measurement data, or file loader is supplied. Artificial
+  tables in tests verify arithmetic only, not performance on target hardware.
 
 ## Leaf to core (Oyshi → Bach)
 
@@ -155,11 +168,11 @@ Keep the behavior and tests of the current leaf when the layout changes.
 
 - HPT terminator handling for keys that are prefixes of other keys.
 - The sampling policy at bulkload.
-- (Settled in the core: a `domain_error` from `LocalLinearModel::fit`, non-monotone CDFs,
-  or no-progress partitions fall back to the subtrie stand-in; see "Structure and building".)
-- PMSS table format, calibration hardware, and interpolation at/outside bounds.
-- (Settled in the core: the real HOT is integrated behind `HotTrie`; see "HOT subtrie".)
-- Leaf kv-entry sharing and a native leaf update/erase (core rebuilds the leaf for now).
+- Core fallback handling is implemented: model domain errors, non-monotone CDFs,
+  or no-progress partitions use `HotTrie` (real single-threaded HOT when enabled).
+- Real PMSS calibration data, calibration hardware, and any calibration file format.
+- Connecting the implemented PMSS selector to core structure selection.
+- Leaf kv-entry sharing and native leaf update/erase (core rebuilds the leaf for now).
 
 Remaining method stubs throw `std::logic_error`. Replace a stub only when its
 input validation, behavior, and meaningful correctness checks are implemented.

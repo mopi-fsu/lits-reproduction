@@ -18,16 +18,25 @@ normalization, clamping, slot boundaries, degenerate/non-finite cases, and HPT-t
 composition.
 `tests/leaf/compact_leaf_test.cpp` covers compact-leaf insert results (inserted,
 duplicate, full), lookups, scan bounds and limits, key validation, prefix-related
-keys, key ownership, and a seeded differential check against `std::map`. All
-suites are registered with CTest:
+keys, key ownership, and a seeded differential check against `std::map`.
+`tests/model/pmss_test.cpp` covers calibration validation, bilinear interpolation,
+boundary clamping, and Equation 5 choices. All suites are registered with CTest.
+PMSS fixtures are artificial and are not hardware measurements:
+
 
 ```sh
 ctest --test-dir build --output-on-failure
 ```
 
+`tests/benchmarks/art_adapter_test.cpp` (built only with `-DLITS_WITH_ART=ON`)
+checks the libart adapter: zero, maximum, and rejected values, duplicates,
+prefix-related keys (the NUL terminator), byte boundaries, unsupported keys, key
+ownership, bulkload validation, memory accounting for each node type, ordered
+iteration, and a seeded differential check against `std::map`. It also checks the
+shared key-file loader and pins the benchmark query streams to reference values.
+
 Register further tests as each component is implemented. Remaining coverage:
 
-- PMSS: interpolation grid points, upper boundaries, out-of-range inputs, mixes.
 - Index: differential checks against `std::map`, scans across nodes, and promotion.
 
 Passing the current build workflow does not establish full-index correctness.

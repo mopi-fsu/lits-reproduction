@@ -25,3 +25,19 @@ jobs:
         run: ctest --test-dir build --output-on-failure
       - name: Run scaffold example
         run: ./build/lits_example
+
+  art-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure with the libart baseline
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DLITS_WITH_ART=ON
+      - name: Build
+        run: cmake --build build --parallel 2
+      - name: Run correctness tests (including art_adapter)
+        run: ctest --test-dir build --output-on-failure
+      - name: Smoke-run the ART benchmark on synthetic keys
+        run: |
+          python3 scripts/gen_synthetic_keys.py --kind url --count 20000 --seed 1 data/raw/ci.txt
+          python3 scripts/prepare_keys.py data/raw/ci.txt data/processed/ci.keys > /dev/null
+          ./build/lits_art_bench --keys data/processed/ci.keys --dataset ci --trials 1 --lookups 20000
