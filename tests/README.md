@@ -18,7 +18,9 @@ normalization, clamping, slot boundaries, degenerate/non-finite cases, and HPT-t
 composition.
 `tests/leaf/compact_leaf_test.cpp` covers compact-leaf insert results (inserted,
 duplicate, full), lookups, scan bounds and limits, key validation, prefix-related
-keys, key ownership, and a seeded differential check against `std::map`.
+keys, key ownership, copy and move, the 16-bit hash (values pinned from an
+independent Python calculation), forced hash collisions, exact per-key memory, and
+a seeded differential check against `std::map`.
 `tests/model/pmss_test.cpp` covers calibration validation, bilinear interpolation,
 boundary clamping, and Equation 5 choices. All suites are registered with CTest.
 PMSS fixtures are artificial and are not hardware measurements:

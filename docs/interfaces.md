@@ -88,18 +88,54 @@ changes through a PR involving the affected module leads.
   reported even when the leaf is full. The core promotes the leaf only on `full`.
 - Lookup returns an optional value. Scan is inclusive of its lower bound and
   returns at most `limit` records in ascending order; zero limit returns none.
-- The initial scan API materializes records for ease of integration. An iterator
-  API and memory layout must be agreed on before scan performance experiments.
+- The scan API materializes records for ease of integration. An iterator API
+  must be agreed on before scan performance experiments.
 
 ### Compact leaf: current implementation
 
-**Storage.** The first implementation keeps a sorted `std::vector<Record>` of at
-most 16 records, and each record owns a copy of its key. Like the paper's default
-design, the array holds exactly one slot per record: an insert builds a new array
-with one more slot instead of reserving 16. It is otherwise deliberately simpler
-than the paper. Keys are stored inline and found by binary search, with no
-h-pointers or hash filtering, so it does not reproduce the paper's memory layout
-or performance. Do not report scan or lookup timings from it as LITS results.
+**Storage (the paper's layout).** The leaf holds an exactly sized array of
+h-pointers in key order, one per key, at most 16. An h-pointer is one 64-bit word:
+a 16-bit hash of the key in bits 48..63 and a 48-bit pointer to a kv-entry in bits
+0..47, as in the authors' `new_hash_kv`. A kv-entry is the 64-bit value followed
+by the key bytes and a NUL, like the authors' `kv`. An insert builds a new array
+with one more slot instead of reserving 16. Memory per key is therefore 8 bytes of
+h-pointer plus `8 + key length + 1` bytes of kv-entry; `memory_bytes()` reports
+this plus the 16-byte leaf object (allocator overhead excluded).
+
+**Search.** `lookup` computes the key's 16-bit hash once, compares it with each
+h-pointer's hash in slot order, and reads a kv-entry only on a hash match, where it
+compares the full key to rule out a false positive (paper Section 4.1; the
+authors' `_cnode_search`). There is no binary search. `insert` follows the
+authors' `_cnode_withRoom_insert`: it walks the slots comparing full keys until
+the first larger key, which gives the insert position; an equal key is a
+duplicate. `scan` walks the slots from the first key not less than its lower
+bound.
+
+**Hash.** The paper text does not name the 16-bit hash. We use the formula of the
+authors' `hashStr` (`lits_utils.hpp` at upstream commit `ce211d7`): the key length
+truncated to 16 bits, XOR the bytes at positions `len/2`, `2*len/3`, and `4*len/5`
+of that truncated length. The upstream repository has no license file, so the code
+is written independently; only the formula is the same. Tests pin hash values
+computed separately in Python and force collisions, including the natural one
+between `"a"` and `"ab"`.
+
+**48-bit pointers.** Packing assumes kv-entry addresses fit in 48 bits, as the
+authors do. That holds for user-space pointers on x86-64 and arm64 Linux and
+macOS. `insert` checks each address and throws `std::runtime_error` instead of
+storing a pointer that does not fit, so a platform with wider or tagged pointers
+fails loudly rather than corrupting the leaf.
+
+**Differences from the authors' code.**
+
+- The leaf object (count plus a pointer to the h-pointer array) is separate from
+  the array, because the core allocates leaves as `std::unique_ptr<CompactLeaf>`.
+  The authors' node is one block: an 8-byte header (`ccpl`, `key_cnt`) followed by
+  the h-pointers. Ours costs one extra pointer hop and 8 more bytes per leaf.
+- The leaf does not know the node's confirmed common prefix (`ccpl`), so full-key
+  comparisons start at byte 0 instead of skipping the prefix. Results are the same.
+- The leaf owns its kv-entries. In the paper, kv-entries are shared with
+  model-based nodes, so promoting a full leaf moves pointers. Here the core still
+  promotes through `scan`, which copies the records (step 1 below).
 
 **Unsupported input.** `insert`, `lookup`, and `scan` throw `std::invalid_argument`
 for an unsupported key instead of returning a result or a miss, so a rejected key
@@ -114,7 +150,7 @@ returns false. On `full`, the core calls `scan("", compact_leaf_capacity)` to ge
 every record, in order and owning its key, adds the new record, and builds the
 replacement node from them.
 
-### Compact leaf: plan for the paper's design
+### Compact leaf: the paper's design and remaining steps
 
 **What the paper describes** (Sections 3.1, 3.3, 4.1, and 4.4):
 
@@ -135,34 +171,30 @@ replacement node from them.
 - Update changes the value in the kv-entry or repoints the h-pointer. Delete
   removes the key from the leaf. Scans use an iterator with `next()`, backed by a
   stack of nodes from the root, and rely on leaves being sorted.
-- The paper text does not name the 16-bit hash function. Check the upstream code
-  before choosing one.
+- The paper text does not name the 16-bit hash function; the authors' code uses
+  `hashStr` (see "Hash" above).
 
-**Planned steps, in order.** Each needs agreement as noted; none is implemented.
+**Steps.** Steps 2 and 3 are implemented (packed h-pointers with an address check,
+and hash-filtered search with collision tests). The others need agreement as noted.
 
-1. *Kv-entry ownership (with Bach).* Model-based node items also point to
-   kv-entries, so one kv-entry type should be shared by the core and the leaves.
-   Proposal: the index owns kv-entries, and leaves hold pointers to them. Then
-   promoting a full leaf moves pointers without copying keys, and returned scan
-   records still own copies of their keys.
-2. *Portable h-pointers first.* Store `{16-bit hash, pointer}` as a two-field
-   struct. Pack them into one 64-bit word only behind an explicit build option,
-   since that assumes pointers fit in 48 bits. Confirm this on the benchmark
-   server, and on any other target, before enabling it.
-3. *Hash-filtered search.* Compute the key's hash once, scan the h-pointers in
-   order, and compare full keys only on a hash match. Add a test that forces hash
-   collisions to check that false positives are handled correctly.
-4. *Operations the core will need (with Bach).* Building a leaf from at most 16
+1. *Shared kv-entries (with Bach).* Model-based node items also point to
+   kv-entries, so one kv-entry type could be shared by the core and the leaves.
+   Then promoting a full leaf moves pointers without copying keys. This changes
+   the core, so it is optional and needs Bach's agreement.
+2. *Done: h-pointers.* Packed into one 64-bit word, as in the authors' code, with
+   a check that refuses addresses wider than 48 bits.
+3. *Done: hash-filtered search.* See "Search" above.
+4. *Operations the core may want (with Bach).* Building a leaf from at most 16
    sorted unique records (for bulkload and two-key collisions), update, delete,
-   handing a full leaf's records over for promotion, and a scan iterator to
-   replace the materialized `scan` result.
+   and a scan iterator to replace the materialized `scan` result. The core
+   currently rebuilds a leaf through `scan` + `insert` for update and erase.
 5. *Configurable capacity (with all leads).* The 8/16/32 ablation needs the leaf
    limit to be a parameter. `compact_leaf_capacity` is in the shared
    `include/lits/types.hpp`, so changing it needs agreement.
-6. *Measure only after steps 2 and 3 land.* Record the hardware, compiler, flags,
-   dataset, and seed with every result, as `CONTRIBUTING.md` requires.
+6. *Measure.* Record the hardware, compiler, flags, dataset, and seed with every
+   result, as `CONTRIBUTING.md` requires.
 
-Keep the behavior and tests of the current leaf when the layout changes.
+Keep the behavior and tests of the leaf when its layout changes.
 
 ## Decisions to settle before implementation
 

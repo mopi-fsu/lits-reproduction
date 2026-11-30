@@ -7,7 +7,8 @@ An independent course implementation and experimental reproduction of
 length, GPKL, local GPKL, HPT training/string-CDF prediction, local linear prediction,
 core ownership/validation, routing helpers, empty/single-record index operations,
 and compact-leaf insert/lookup/scan have correctness tests. The compact leaf uses
-simple sorted storage, not yet the paper's h-pointer layout. Multi-record index
+the paper's layout: 64-bit h-pointers (16-bit hash, 48-bit kv-entry pointer) with
+hash-filtered search. Multi-record index
 operations remain placeholders that throw `std::logic_error`. PMSS validates
 caller-supplied calibration and implements interpolation/selection, but real
 benchmark calibration is not yet available.

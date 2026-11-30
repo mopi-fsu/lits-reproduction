@@ -268,6 +268,121 @@ void test_copy_is_independent() {
     CHECK(copy.lookup("shared") == std::optional<Value>(1));
 }
 
+void test_copy_and_move_assignment() {
+    CompactLeaf source;
+    CHECK(source.insert("a", 1) == LeafInsert::inserted);
+    CHECK(source.insert("b", 2) == LeafInsert::inserted);
+
+    CompactLeaf target;
+    CHECK(target.insert("old", 9) == LeafInsert::inserted);
+    target = source; // Copy assignment replaces the old contents.
+    CHECK(!target.lookup("old").has_value());
+    CHECK(target.insert("c", 3) == LeafInsert::inserted);
+    CHECK(!source.lookup("c").has_value());
+    CHECK(matches(source.scan("", 10), {{"a", 1}, {"b", 2}}));
+
+    const CompactLeaf& alias = target;
+    target = alias; // Self-assignment keeps everything.
+    CHECK(matches(target.scan("", 10), {{"a", 1}, {"b", 2}, {"c", 3}}));
+
+    CompactLeaf moved(std::move(target));
+    CHECK(matches(moved.scan("", 10), {{"a", 1}, {"b", 2}, {"c", 3}}));
+    CHECK(target.size() == 0); // NOLINT(bugprone-use-after-move): moved-from is empty.
+    CHECK(target.scan("", 10).empty());
+    CHECK(target.insert("again", 4) == LeafInsert::inserted); // Still usable.
+
+    CompactLeaf assigned;
+    CHECK(assigned.insert("gone", 5) == LeafInsert::inserted);
+    assigned = std::move(moved);
+    CHECK(!assigned.lookup("gone").has_value());
+    CHECK(assigned.lookup("c") == std::optional<Value>(3));
+    CHECK(moved.size() == 0); // NOLINT(bugprone-use-after-move)
+
+    const CompactLeaf empty;
+    CompactLeaf empty_copy = empty;
+    CHECK(empty_copy.size() == 0 && empty_copy.scan("", 10).empty());
+}
+
+// Expected values computed independently (Python) from the authors' hashStr:
+// len ^ key[len/2] ^ key[2*len/3] ^ key[4*len/5], with len truncated to 16 bits.
+void test_hash_matches_authors_formula() {
+    using lits::detail::compact_leaf_hash;
+    CHECK(compact_leaf_hash("a") == 96);
+    CHECK(compact_leaf_hash("ab") == 96);
+    CHECK(compact_leaf_hash("abcde") == 103);
+    CHECK(compact_leaf_hash("key000") == 54);
+    CHECK(compact_leaf_hash("https://www.example.com/x") == 111);
+    CHECK(compact_leaf_hash(std::string(1, '\x01')) == 0);
+    CHECK(compact_leaf_hash(std::string(1, '\x7f')) == 126);
+
+    // Longer than 65535 bytes: the positions come from the truncated length.
+    std::string big(70000, ' ');
+    for (std::size_t i = 0; i < big.size(); ++i) {
+        big[i] = static_cast<char>((i * 7) % 127 + 1);
+    }
+    CHECK(compact_leaf_hash(big) == 4379);
+    CompactLeaf leaf;
+    CHECK(leaf.insert(big, 70000) == LeafInsert::inserted);
+    CHECK(leaf.lookup(big) == std::optional<Value>(70000));
+    CHECK(!leaf.lookup(big.substr(1)).has_value());
+}
+
+// A hash match is only a candidate: the full key must still be compared.
+void test_hash_collisions_are_resolved() {
+    using lits::detail::compact_leaf_hash;
+    // Same length and the same bytes at positions 2, 3 and 4, so the same hash.
+    const std::vector<std::string> colliding = {"zzXYZ", "aaXYZ", "baXYZ", "abXYZ", "AAXYZ"};
+    for (const auto& key : colliding) {
+        CHECK(compact_leaf_hash(key) == compact_leaf_hash(colliding.front()));
+    }
+    CompactLeaf leaf;
+    for (std::size_t i = 0; i < colliding.size(); ++i) {
+        CHECK(leaf.insert(colliding[i], i) == LeafInsert::inserted);
+    }
+    for (std::size_t i = 0; i < colliding.size(); ++i) {
+        CHECK(leaf.lookup(colliding[i]) == std::optional<Value>(i));
+        CHECK(leaf.insert(colliding[i], 99) == LeafInsert::duplicate);
+    }
+    CHECK(compact_leaf_hash("qqXYZ") == compact_leaf_hash(colliding.front()));
+    CHECK(!leaf.lookup("qqXYZ").has_value()); // Hash matches, key does not.
+    CHECK(matches(leaf.scan("", 10),
+                  {{"AAXYZ", 4}, {"aaXYZ", 1}, {"abXYZ", 3}, {"baXYZ", 2}, {"zzXYZ", 0}}));
+
+    // Prefix-related keys can collide too: "a" and "ab" both hash to 96.
+    CompactLeaf prefix;
+    CHECK(prefix.insert("ab", 2) == LeafInsert::inserted);
+    CHECK(!prefix.lookup("a").has_value());
+    CHECK(prefix.insert("a", 1) == LeafInsert::inserted);
+    CHECK(prefix.lookup("a") == std::optional<Value>(1));
+    CHECK(prefix.lookup("ab") == std::optional<Value>(2));
+}
+
+// One 8-byte h-pointer per key and one kv-entry (8-byte value + key + NUL) per
+// key: a leaf with k keys has exactly k slots, as in the paper.
+void test_memory_is_exact_slots_plus_entries() {
+    const std::size_t base = sizeof(CompactLeaf);
+    CompactLeaf leaf;
+    CHECK(leaf.size() == 0);
+    CHECK(leaf.memory_bytes() == base);
+
+    CHECK(leaf.insert("bcd", 1) == LeafInsert::inserted);
+    CHECK(leaf.memory_bytes() == base + 8 + (8 + 3 + 1));
+    CHECK(leaf.insert("a", 2) == LeafInsert::inserted);
+    const std::size_t two = base + 2 * 8 + (8 + 3 + 1) + (8 + 1 + 1);
+    CHECK(leaf.size() == 2);
+    CHECK(leaf.memory_bytes() == two);
+
+    CHECK(leaf.insert("a", 3) == LeafInsert::duplicate);
+    CHECK(leaf.memory_bytes() == two); // A rejected insert allocates nothing.
+
+    CompactLeaf full = full_leaf();
+    const std::size_t before = full.memory_bytes();
+    CHECK(full.size() == compact_leaf_capacity);
+    CHECK(full.insert("zzz", 1) == LeafInsert::full);
+    CHECK(full.memory_bytes() == before);
+    CHECK(before == base + compact_leaf_capacity * (8 + 8 + 6 + 1)); // "keyNNN" is 6 bytes.
+}
+
 // Applies the same random operations to a leaf and a capacity-limited std::map.
 void test_differential_against_map() {
     const std::string_view alphabet("aAbz\x01\x7f");
@@ -325,6 +440,7 @@ void test_differential_against_map() {
 
         Expected everything(reference.begin(), reference.end());
         CHECK(matches(leaf.scan("", compact_leaf_capacity), everything));
+        CHECK(leaf.size() == reference.size());
     }
 }
 
@@ -346,6 +462,10 @@ int main() {
     test_leaf_owns_inserted_keys();
     test_scan_records_outlive_leaf();
     test_copy_is_independent();
+    test_copy_and_move_assignment();
+    test_hash_matches_authors_formula();
+    test_hash_collisions_are_resolved();
+    test_memory_is_exact_slots_plus_entries();
     test_differential_against_map();
 
     if (failures != 0) {
