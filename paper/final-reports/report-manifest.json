@@ -1,0 +1,35 @@
+{
+  "publication_date": "2026-12-06",
+  "reports": [
+    {
+      "member": "Md Mehrab Hossain Opi",
+      "original_filename": "Database_Project (6).pdf",
+      "name": "COP5725_LITS_Final_Report_Md_Mehrab_Hossain_Opi.pdf",
+      "path": "paper/final-reports/COP5725_LITS_Final_Report_Md_Mehrab_Hossain_Opi.pdf",
+      "bytes": 524595,
+      "sha256": "74e2159ba61e3cb8212482cc34e43f22eab8f061f38eada8a84fdec06a5faea0",
+      "git_blob_sha1": "b1264cce48821e81893b3fc7ceb294dda92fe705",
+      "pages": 9
+    },
+    {
+      "member": "Taskia Taher Oyshi",
+      "original_filename": "Database_Project (5).pdf",
+      "name": "COP5725_LITS_Final_Report_Taskia_Taher_Oyshi.pdf",
+      "path": "paper/final-reports/COP5725_LITS_Final_Report_Taskia_Taher_Oyshi.pdf",
+      "bytes": 520767,
+      "sha256": "666f51bcdf5b42b1ef6ee2ac29d3e1c8544e55ce593882719918769768f37c1b",
+      "git_blob_sha1": "253473849a95a048042c10850bc62a077ec20239",
+      "pages": 9
+    },
+    {
+      "member": "Bach Nguyen",
+      "original_filename": "Database_Project (4).pdf",
+      "name": "COP5725_LITS_Final_Report_Bach_Nguyen.pdf",
+      "path": "paper/final-reports/COP5725_LITS_Final_Report_Bach_Nguyen.pdf",
+      "bytes": 525848,
+      "sha256": "dac39c435e5fe9ae7aad1dcc705f5a6a65dffe30d316430c8adece2001d2518e",
+      "git_blob_sha1": "77969423eda6754f805e31751202613431dab747",
+      "pages": 9
+    }
+  ]
+}
