@@ -1,0 +1,16 @@
+% Verified baseline values; verify the evidence before changing numbers.
+\begin{table}[t]
+\caption{Initial DBLP-1M read-only build. Heap and RSS are build deltas in MiB, not index-only size. Height is an engine-specific traversal statistic.}
+\label{tab:structure}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule Index & Build (s) & Height & Heap & RSS\\\midrule
+Ours & 0.615 & 5.831 & 170.3 & 262.8 \\
+Authors & 0.394 & 3.002 & 135.1 & 136.0 \\
+HOT & 0.244 & 5.831 & 122.6 & 107.4 \\
+ART & 0.119 & 10.573 & 145.3 & 129.8 \\
+SIndex & 2.339 & 2.000 & 725.3 & 720.2 \\
+RSS & 4.976 & 1.057 & 97.9 & 112.6 \\
+\bottomrule
+\end{tabular}
+\end{table}

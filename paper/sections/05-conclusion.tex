@@ -1,0 +1,7 @@
+% BASELINE DRAFT: the assigned member should verify, rewrite and edit this section.
+% Preserve verified evidence, citations and distinctions between measurement sets.
+% Section owner: assign in WRITING_ASSIGNMENTS.csv.
+\section{Conclusion}
+We built a PDF-driven LITS implementation with HPT prediction, local models, compact leaves, PMSS, native HOT subtries, and ordered mutations and scans. Correctness checks and accepted workload traces support the implemented behavior, while the performance evidence is more qualified: direct conventional indexes often lead, our read roots frequently become HOT, and insertion remains well behind the authors' local implementation on several inputs.
+
+The supplemental studies reinforce that implementation, calibration, and environment must be reported together. RCC-specific calibration improved one DBLP insertion configuration, modest implementation engineering reduced some insertion costs, and a denser 100-point table made Address inserts slower. None establishes a universal explanation for the published/local gap. Completing the paper's concurrency and automatic-refresh features, evaluating omitted ablations, and studying calibration transfer with controlled shared-point costs are appropriate future work. Our final result is an implemented and measured reproduction with explicit boundaries, rather than an unsupported claim of exact published performance.

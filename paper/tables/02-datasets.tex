@@ -1,0 +1,18 @@
+% Verified baseline values; verify the evidence before changing numbers.
+\begin{table}[t]
+\caption{Prepared local data. $N$ is in millions; lengths are bytes. Large URL is a DBLP-sized subset, not the full URL corpus.}
+\label{tab:data}
+\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule Input & $N$ & Mean length & GPKL\\\midrule
+Address (sample) & 1.000 & 27.28 & 7.94 \\
+Wiki (sample) & 1.000 & 19.84 & 10.28 \\
+DBLP (sample) & 1.000 & 80.28 & 16.22 \\
+URL (sample) & 1.000 & 72.69 & 32.70 \\
+DBLP (large) & 8.285 & 80.30 & 20.86 \\
+URL (subset) & 8.285 & 72.73 & 39.99 \\
+Address (large) & 48.244 & 27.27 & 12.14 \\
+Wiki (large) & 47.509 & 19.82 & 14.44 \\
+\bottomrule
+\end{tabular}
+\end{table}

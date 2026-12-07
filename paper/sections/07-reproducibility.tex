@@ -1,0 +1,28 @@
+% BASELINE DRAFT: the assigned member should verify, rewrite and edit this section.
+% Preserve verified evidence, citations and distinctions between measurement sets.
+\section{Reproducibility}
+\label{sec:repro}
+Project code is available in the \href{https://github.com/mopi-fsu/lits-reproduction}{GitHub repository}~\cite{artifact}. The companion \artifactroot{} contains frozen code, exact 1M-key inputs, results, provenance, and checksums. The public development base is commit \texttt{5cfd809}; the measured tree includes uncommitted changes, so that commit or the current remote HEAD alone is insufficient to identify the experiment. The supplied frozen source and manifests are the measurement reference. Later V2 results and profiles have separate directories and are not overlaid onto the primary code.
+
+The software sources are linked and pinned in \path{metadata/external-models.json}: \href{https://github.com/schencoding/lits/tree/ce211d7c0aa15f833eaba5e342951ed49c3b81ba/LITS}{authors' LITS} and its RSS reimplementation at \texttt{ce211d7}; \href{https://github.com/speedskater/hot/tree/96bf6fb7103b27e50e16a6026db8974c090ee84a}{HOT} at \texttt{96bf6fb}; \href{https://github.com/armon/libart/tree/301046804af165269e37da6725f5a4aec9ecc881}{libart} at \texttt{3010468}; and \href{https://github.com/curtis-sun/TLI/tree/13224d31d2dcb8ad4481529154c4c286cf4c32fc/competitors/sindex}{TLI SIndex} at \texttt{13224d3}. The final SIndex epoch adapter and its hashes are recorded separately. Dependencies include Linux x86-64 with AVX2/BMI2 for native HOT, a C++17 compiler, CMake, Python, and the documented private sequential MKL dependency for SIndex.
+
+After extracting the companion archive, enter \path{primary-code/}. The build context restores the measured core and final SIndex adapter; dependencies are fetched at their pinned revisions:
+\begin{lstlisting}
+python3 benchmarks/suite/prepare_external.py
+cmake -S benchmarks/suite -B build-comparison-suite \
+  -DCMAKE_BUILD_TYPE=Release
+cmake --build build-comparison-suite --parallel 2
+\end{lstlisting}
+The supplied README explains linking the accompanying \path{data/} directory and checking its SHA-256 manifest before execution. For example, a new uniform-read trial is:
+\begin{lstlisting}
+taskset -c 2 build-comparison-suite/lits_suite \
+  --keys data/processed/wiki-1m.keys \
+  --dataset wiki-1m --index ours --workload C \
+  --calibration \
+  benchmarks/calibration/tables/i5-13500-reviewed.csv \
+  --queries 20000000 --warmup 1000000 \
+  --seed 42 --trial 1 --output fresh.csv
+\end{lstlisting}
+Use new output files, repeat three fresh processes, and preserve the same inputs, payloads, warmup, and operation sequences across engines. \path{benchmarks/suite/README.md} documents the remaining workloads, engine-specific settings, unsupported operations, and archived matrix driver. The companion README documents a separate fresh-run helper. Rebuilding or timing on another environment can change results; do not append new observations to archived trials.
+
+Public source data are available through OpenAddresses~\cite{addressdata}, dblp~\cite{dblpdata}, Wikimedia~\cite{wikidata}, and Common Crawl~\cite{urldata}. The archive provides reconstruction scripts, recorded URL ranges, filtering rules, snapshot metadata, and processed hashes. Rolling upstream URLs do not guarantee the same later bytes; exact supplied sample hashes are authoritative. Reproducing larger inputs requires the corresponding recorded source snapshot and adequate disk/RAM. All complete primary numerical results and the separate RCC, optimization, and density-pilot tables are included for inspection without rerunning the experiments.

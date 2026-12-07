@@ -1,0 +1,5 @@
+dataset,local_keys,paper_keys_rounded,paper_LITS_mops_approx,ours_median_mops,authors-native_median_mops,authors-checked_median_mops,hot_median_mops,art_median_mops,sindex_median_mops,rss_median_mops,notes
+address-1m,1000000,34000000,,0.661396892850198,0.9204139378725699,0.9136136450529431,1.0238525610899243,,0.3055309300375724,,Paper: older full snapshots / Xeon; local: stated public key count / i5. N/A or empty numeric fields are not zero.
+wiki-1m,1000000,43000000,,0.6907790967301782,0.9638851009399907,0.9447057277195623,1.0345397386793527,,0.25284220469064017,,Paper: older full snapshots / Xeon; local: stated public key count / i5. N/A or empty numeric fields are not zero.
+dblp-1m,1000000,7000000,,0.5392134487157922,0.7021002558986331,0.6894755533096223,0.7474836678225237,,0.2452961475569607,,Paper: older full snapshots / Xeon; local: stated public key count / i5. N/A or empty numeric fields are not zero.
+url-1m,1000000,63000000,,0.558607829764028,0.7741036100930767,0.7579184599675398,0.7690059042143179,,0.24062370533362804,,Paper: older full snapshots / Xeon; local: stated public key count / i5. N/A or empty numeric fields are not zero.

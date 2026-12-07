@@ -1,0 +1,127 @@
+% BASELINE DRAFT: Opi owns Section 4; review and rewrite subsection by subsection.
+% Preserve verified evidence, citations and distinctions between measurement sets.
+\section{Evaluation}
+% Keep the open source authoritative for the opening and Sections 4.1--4.5.
+% Evaluation opening and subsections 4.1--4.5 for Opi's review.
+% Included immediately after the Section 4 heading by the existing report.
+We evaluate whether our implementation reproduces the performance trends reported for LITS~\cite{yang2024lits} and how it compares with the authors' released implementation and external string-index baselines. The primary experiments measure throughput, bulkload time, memory consumption, and index structure across four public string-data families, using identical local inputs and operation traces for the compared engines. Supplemental studies separately examine execution on RCC, implementation optimizations, and PMSS calibration density. We distinguish published paper results, the authors' locally measured implementation, and our locally measured reproduction, since the published experiments used different datasets, hardware, and configurations.
+
+\subsection{Experimental Setup}
+\label{sec:experimental-setup}
+
+\paragraph{Hardware.}
+The primary experiments were conducted on an Intel Core i5-13500 with 14 physical cores, 20 logical CPUs, and approximately 61.31~GiB of kernel-visible RAM. Benchmark processes were pinned to logical CPU~2 at niceness~10, with one heavy benchmark running at a time. The caches associated with this CPU were 48~KiB L1 data, 32~KiB L1 instruction, 1280~KiB L2, and 24~MiB shared L3. Memory and cache information was collected when the evidence package was assembled; benchmark-time power policy and isolation of the simultaneous multithreading sibling were not recorded. The later RCC experiments used a separate machine, described with those supplemental results.
+
+\paragraph{Software and index configurations.}
+The recorded system inventory was Ubuntu 26.04.1 LTS with Linux kernel 7.0.0-44-generic. The frozen builds used GCC~15.2.0; our C++17 core was compiled in Release mode with \texttt{-O3 -DNDEBUG}, and native HOT and benchmark-suite targets additionally used \texttt{-march=haswell}. The OS inventory was captured during evidence packaging, while the CPU and compiler were also recorded in the frozen benchmark manifest.
+
+% Implementation links and revisions: benchmarks/results/final-comparison-2026-11-30/external-models.json.
+% Paper citations credit the designs; footnotes identify the upstream code used.
+We compared our LITS reproduction with the authors' released LITS~\cite{yang2024lits}\footnote{Upstream LITS code: \href{https://github.com/schencoding/lits/tree/ce211d7c0aa15f833eaba5e342951ed49c3b81ba/LITS}{\texttt{schencoding/lits/LITS}}, revision \texttt{ce211d7}.},
+native HOT~\cite{binna2018hot}\footnote{Upstream HOT code: \href{https://github.com/speedskater/hot/tree/96bf6fb7103b27e50e16a6026db8974c090ee84a}{\texttt{speedskater/hot}}, revision \texttt{96bf6fb}.},
+ART through libart~\cite{leis2013art}\footnote{ART implementation: \href{https://github.com/armon/libart/tree/301046804af165269e37da6725f5a4aec9ecc881}{\texttt{armon/libart}}, revision \texttt{3010468}.},
+SIndex bundled with TLI~\cite{wang2020sindex}\footnote{SIndex implementation: \href{https://github.com/curtis-sun/TLI/tree/13224d31d2dcb8ad4481529154c4c286cf4c32fc/competitors/sindex}{\texttt{curtis-sun/TLI}}, directory \texttt{competitors/sindex}, revision \texttt{13224d3}.},
+and the RSS reimplementation distributed with the LITS authors' code~\cite{spector2021rss}\footnote{The LITS authors' RSS reimplementation: \href{https://github.com/schencoding/lits/tree/ce211d7c0aa15f833eaba5e342951ed49c3b81ba/reimplementations/RadixStringSpline}{\texttt{RadixStringSpline}} in \texttt{schencoding/lits}, revision \texttt{ce211d7}.}.
+A checked wrapper around the authors' LITS served as an additional validation variant. Our primary LITS measurements used the existing 35-point i5-calibrated PMSS profile; the authors' engine retained its supplied PMSS tables. Our LITS, authors' LITS, HOT, ART, and RSS each used one engine thread. SIndex used one foreground client, one adjustment worker, and one coordinator, all pinned to the same logical CPU, with sequential MKL settings. Thus, the experiments used one foreground client per engine, with different internal thread counts for SIndex. The links identify upstream revisions; the reproducibility artifacts retain the used adapters, documented patches, build details, and input fingerprints~\cite{artifact}.
+
+\paragraph{Datasets and preprocessing.}
+We used four public string-data families: US-West addresses from OpenAddresses~\cite{addressdata}, Wikipedia titles~\cite{wikidata}, DBLP publication titles~\cite{dblpdata}, and URLs from Common Crawl~\cite{urldata}. Address keys join number, unit, street, and city, requiring a street value. Wikipedia titles include all namespaces and preserve underscores, while DBLP extraction preserves inline title text. URL extraction uses seeded windows across 300 index shards; it is not a uniform sample of all unique URLs in the crawl. The common input contract retains nonempty keys containing ASCII bytes 1--127 and at most 254 bytes. Unsupported keys are discarded rather than truncated, and retained keys are sorted and deduplicated.
+
+For each family, we selected a 1M-key sample without replacement from unique-key ranks using seed~42. Larger tests used 48.244M Address keys, 47.509M Wiki keys, 8.285M DBLP keys, and an 8.285M-key URL subset. Table~\ref{tab:data} reports key counts, mean lengths, and GPKL for these prepared inputs. The authors' prepared dataset bundle was unavailable, so our public reconstructions differ in snapshot, size, and key distribution. Published results therefore provide context under different conditions, while local engine comparisons use identical prepared inputs.
+
+\input{tables/02-datasets}
+
+\subsection{Benchmark Methodology}
+\label{sec:benchmark-methodology}
+
+\paragraph{Workloads and operation generation.}
+The primary evaluation applied ten workloads to the four 1M-key samples and uniform reads and insertion to the larger inputs. Table~\ref{tab:workloads} defines the workloads. All engines received identical prepared inputs and precomputed operation sequences, using seed~42 for key selection and operations and seed~43 for initial 64-bit payloads. For D and E, insert candidates were drawn with replacement from the held-out 20\% of keys; repeated candidates were recorded as duplicates rather than new insertions. Missing write targets in A, B, and F could be inserted. These are documented local choices within YCSB-style workload mixes~\cite{cooper2010ycsb}, rather than a claim to reproduce the paper's exact traces.
+
+\input{tables/00-workloads}
+
+\paragraph{Timing and trial variation.}
+Each configuration used three fresh-process trials on the same seeded trace, with engine order shuffled reproducibly between trials. Every trial performed one million untimed successful warmup reads. Input loading, sorting, operation generation, reference-state construction, and correctness checks were outside query timing. Bulkload was timed separately and included engine-owned copying, conversion, padding, or encoding. We report median throughput and retain the three observations; plotted ranges show the observed minimum and maximum. These trials measure process-to-process variation on fixed inputs, rather than variation across independently sampled datasets.
+
+\paragraph{Metrics and correctness checks.}
+Throughput is the number of logical requests divided by timed execution duration, reported in Mops/s. A scan counts as one request regardless of its returned rows, and a read-modify-write counts as one request while timing both constituent operations. Additional metrics include bulkload duration, allocator and resident-memory changes after construction, and engine-reported height. Memory includes owned representations and allocator effects, while height definitions differ across engines. Every accepted run checked initial and final key/value states against an independent reference, together with timed checksums, misses, returned-row counts, and insertion/duplicate counts. Failed runs were excluded even if they had already written a timing row.
+
+\paragraph{Comparison scope and limitations.}
+The primary campaign contains 288 completed configurations and 864 accepted timing trials. Forty-four planned configurations lacked a supported operation; four large SIndex configurations were not run because projected allocation exceeded the 20~GiB resource cap. Unsupported operations are marked N/A. RSS is immutable and has no released scan API, and the selected libart release has no ordered-scan API. SIndex uses lossless fixed-width padding, while RSS includes HOPE encoding in timed lookups. Native ART and HOT reads use prevalidated paths; our public API retains key validation, and the checked-authors variant provides a closer validation comparison. Direct HOT deletion retains record buffers until teardown, so those timings exclude record-buffer reclamation. Frozen configurations, patches, operation traces, and full trial records are retained in the artifacts~\cite{artifact}; later hardware and calibration studies remain separate from the primary campaign.
+
+% Sources: benchmarks/results/final-comparison-2026-11-30/
+% summary.csv, table-C.csv, table-insert.csv, table-mixed.csv and table-structure.csv.
+% All values below come from completed trials; no new experiment was run.
+\subsection{Primary Throughput Results}
+\label{sec:primary-throughput}
+The primary results compare engines on identical local inputs and traces. Unless stated otherwise, ``authors'' denotes the locally measured native API of the authors' released LITS, with the documented patches. Figure~\ref{fig:point} shows medians and observed trial ranges on the four 1M-key samples; it contains no published paper timings.
+
+\input{figures/point-operations}
+
+\paragraph{Uniform reads.}
+Our throughput was 2.936, 2.784, 2.153, and 2.149~Mops/s on Address, Wiki, DBLP, and URL, respectively. The corresponding authors-local rates were 2.678, 3.572, 2.511, and 2.584~Mops/s. Our rates therefore range from approximately $0.78\times$ to $1.10\times$ those of the authors' engine. Direct HOT had the highest median on Address, Wiki, and DBLP. On URL, authors-local and HOT reached 2.584 and 2.579~Mops/s, with overlapping trial ranges. Our reproduction exceeded the tested SIndex and RSS comparators on all four samples, and exceeded ART on DBLP and URL, but trailed direct HOT on every sample. The relative ranking therefore depends on both the dataset and the comparator.
+
+\paragraph{Insertion.}
+Our insert-only medians were 0.481, 0.446, 0.252, and 0.424~Mops/s for Address, Wiki, DBLP, and URL. Authors-local reached 2.344, 1.745, 1.229, and 1.233~Mops/s, respectively: approximately $2.91$--$4.88\times$ our throughput. Our rates were also below HOT, ART, and SIndex on each sample. Thus, the local insertion gap is substantially larger than the uniform-read gap. RSS has no insertion result because its released implementation is immutable; the missing bars are unsupported operations, not zero throughput.
+
+\paragraph{Mixed, skewed, scan, and deletion workloads.}
+Table~\ref{tab:mixed} reports representative Wiki-1M results for YCSB A/B/D/E/F, Zipf reads, scans, and deletion. Our reproduction trailed authors-local in every listed row. Zipf reads reached 5.774~Mops/s, compared with our uniform-read rate of 2.784~Mops/s on the same input. Scan-only throughput was 0.691~Mops/s, versus 0.964 for authors-local and 1.035 for HOT. These are logical scan requests per second, with returned rows counted separately. The complete results also contain exceptions to the Wiki ranking: on DBLP-1M workload A, our 2.042~Mops/s exceeded authors-local at 1.825, while HOT remained ahead at 2.581. Full per-dataset tables and individual trials are retained in the artifacts~\cite{artifact}.
+
+\input{tables/04-wiki-additional-workloads}
+
+\paragraph{Published results and larger local inputs.}
+Table~\ref{tab:paper} separates approximate published Figure~8a values~\cite{yang2024lits} from both locally measured implementations. On the larger inputs, our read medians were 1.354, 1.345, 1.502, and 1.585~Mops/s for Address, Wiki, DBLP, and the URL subset; authors-local was higher in each case. Different input snapshots, key counts, hardware, and configurations prevent treating ratios against the published values as matched speedups. The paper's exact Table~2 concerns pure LIT rather than the full LITS hybrid and is not substituted here. The primary campaign does not reproduce a general throughput advantage of our LITS over HOT or ART.
+
+\input{tables/03-published-context}
+
+\subsection{Bulkload, Memory, and Structure}
+\label{sec:bulkload-memory-structure}
+
+\input{tables/05-dblp-build-memory-height}
+
+\paragraph{Bulkload and memory.}
+Table~\ref{tab:structure} summarizes the initial read-only build for DBLP-1M. Our bulkload took 0.615~s, compared with 0.394~s for authors-local, 0.244~s for HOT, and 0.119~s for ART. SIndex and RSS took 2.339 and 4.976~s, respectively. Our allocator in-use growth after construction was 170.3~MiB, compared with 135.1~MiB for authors-local and 122.6~MiB for HOT. The corresponding resident-memory deltas were 262.8, 136.0, and 107.4~MiB. Under these measurements, our reproduction provides neither a bulkload nor a memory advantage over authors-local or direct HOT on this input.
+
+These memory values include engine-owned keys, values, encodings, padding, and allocator effects. Resident memory may also retain freed training buffers; the after-build delta is not peak memory. Engine-reported structural size estimates are preserved separately because their definitions differ. Neither local memory column is equivalent to the paper's index-only memory components.
+
+\paragraph{Constructed structures and height.}
+All eight read-only builds in our reproduction had a HOT root, zero learned nodes, and one HOT subtrie; the corresponding authors-local builds had learned roots. On DBLP-1M, the authors' structure contained 815 learned nodes and 8463 HOT subtries, with mean reported height 3.002. Our height was 5.831, matching direct HOT because the learned-height contribution was zero. Equal height nevertheless accompanied different throughput, so traversal height alone does not explain execution cost.
+
+Learned construction was active in other workloads: five of our eight insertion builds had learned roots. Across 48 completed dataset/workload configurations, our initial root was learned in 11 and HOT in 37; authors-local had 46 learned roots and two HOT roots. These are post-bulkload observations, before timed mutations. The recorded root kind alone does not distinguish a PMSS decision from a defensive learned-construction fallback. In addition, SIndex's model layers and RSS's model visits include different amounts of correction work, making height an engine-specific statistic rather than a common unit of CPU cost.
+
+\paragraph{Calibration bounds and interpretation.}
+The primary PMSS profile covers GPKL values 5--21 and sizes from $2^4$ to $2^{23}$. URL-1M has global GPKL 32.698 and the larger URL subset 39.988, exceeding the upper GPKL bound. The full Address and Wiki inputs exceed the calibrated size bound. The implemented interpolation clamps these coordinates to the measured boundary; full DBLP lies within both feature bounds. The bounds, clamping behavior, and constructed structures are verified observations. They identify limitations of calibration coverage and differences from the authors' local structures, but do not prove that a particular choice was suboptimal or that calibration alone caused the insertion gap. API validation, record representation, and ownership also differ between paths; their individual timing contributions were not isolated in the primary campaign.
+
+% Combined supplemental studies; brief operation validation remains in Section 4.2.
+\subsection{Supplemental Experiments}
+\label{sec:supplemental}
+\label{sec:density}
+\paragraph{Controlled RCC pilot.}
+We reused frozen primary executables, input hashes, and operation traces on an accessible FSU RCC Xeon Gold 6248 node. The node has two 20-core sockets, four NUMA domains, and approximately 187.55 GiB kernel-visible RAM. CPU 0 was bound to NUMA node 0; its L1 data/instruction caches are 32 KiB each, L2 is 1 MiB, and the reserved L3 domain is 27.5 MiB. The OS is AlmaLinux 9.7. One client ran at a time with its entire L3 domain reserved; unrelated work could run on the other socket. Fixed executables and a private runtime were retained, but historic i5 runtime hashes were unavailable, so this is not proof of CPU-only causation.
+
+The five arms were direct HOT, authors-native, our fixed i5 PMSS, our newly measured RCC PMSS on the same 35-point grid, and pure LIT with HOT fallback prohibited. All 120 trials verified. All 24 matched fixed-arm RCC medians were below their i5 counterparts, with RCC/i5 ratios 0.737--0.957. An enterprise CPU label therefore did not imply faster single-client execution for this workload.
+
+RCC calibration changed the DBLP insertion root from learned to HOT and raised our median from 0.190 to 0.321 Mops/s, a 69.4\% increase. Other recalibration ratios were within 1\%. All four read-only roots remained HOT, and matched pure-LIT reads were slower. On Address, for example, authors-native read at 2.507 Mops/s, our RCC-profile index at 2.451, and pure LIT at 1.547. Calibration can matter substantially for a particular choice, without showing a universal improvement.
+
+\paragraph{Implementation engineering.}
+A separate opt-V2 candidate reduced temporary allocation and repeated calculations: one-shot sorted compact-leaf construction, reserved owning rebuild snapshots, reused group-boundary predictions, and shared adjacent-prefix calculations. No HPT equations, fanout, growth rules, PMSS table, or traces changed. In 48 matched RCC trials, Address and Wiki inserts improved by 5.08\% and 5.94\%; other insertion and read changes were under 1\%. Initial/final structural diagnostics matched the control, and the candidate passed its additional ownership and sanitizer checks. A full topology fingerprint was not taken.
+
+The final insertion in the Address trace crosses our growth boundary and rebuilds the entire root. Separate diagnostic trials measured median final-operation time of 0.730 s before and 0.680 s after opt-V2. The full operation remains inside primary insertion timing; it is never dropped to improve the result. This observation locates a large cost at the rebuild boundary, but does not separately attribute snapshot, model, allocation, and destruction time. These opt-V2 measurements do not replace the original matrix.
+
+\paragraph{Calibration density.}
+The final local pilot increased calibration from 35 to exactly 100 points by retaining five GPKL values and measuring every power-of-two size from $2^4$ through $2^{23}$. It densifies only the size axis; bounds and maximum input size are unchanged. It does not fill the paper's complete grid or remove URL's GPKL clamping. Calibration took 18 min 53.53 s, reached 5.53 GiB process RSS, and produced 600 verified records and 400 median costs.
+
+Three profiles use the identical opt-V2 executable: the historical 35-point profile, all 100 fresh points, and the exact 35 shared points selected from those fresh measurements. The last control holds shared costs identical, separating density from calibration refresh. We tested Address, DBLP, and URL-1M under uniform reads and insertion, with three fresh processes per arm: 54 accepted trials, all verified.
+
+\input{tables/06-calibration-density}
+
+The denser grid produced no improvement in this pilot (Table~\ref{tab:density}). Address inserts fell by 19.1\%; DBLP and URL changed by less than 1\%, as did reads. Address's initial HOT-subtrie count rose from 359 to 9265, while learned nodes fell from 10,468 to 1089. Mean height decreased from 2.664 to 2.526 despite slower insertion. More points and smaller height therefore did not guarantee a faster result.
+
+Relative to the historical profile, DBLP insertion fell about 7.3\%, but only 0.6\% separates the matched fresh profile from the dense one. Most of that historical difference accompanies refresh rather than the added grid points. The refresh combines changed implementation costs and measurement conditions; their individual effects are not isolated. The 100-point table remains a separate experimental artifact, and the existing default was preserved.
+
+\input{tables/01-evidence-sets}
+
+\subsection{Limitations and Reproduction Outcome}
+We reproduced the main mechanisms and verified supported single-client operations. We did not reproduce a general HOT/ART speedup, the authors' exact prepared inputs, all eleven datasets, the full calibration grid, optimistic-lock scaling, or automatic latency-triggered refresh. A matched no-compact-leaf or alternative-CDF ablation matrix is also unavailable; functional coverage is not evidence of the corresponding published speedup.
+
+Remaining interpretation limits include public-data reconstruction, finite calibration coverage and clamping, unspecified implementation choices, API-validation and ownership differences, and varying desktop/background behavior. Three process trials characterize observed repeatability, not a confidence interval across machines or independently sampled datasets. The static hash limitation is verified, but its runtime contribution is unmeasured. Calibration density and hardware are possible contributors to differences, not complete explanations established by this project.
+

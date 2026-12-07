@@ -1,0 +1,408 @@
+dataset,index,workload,metric,value,evidence,source,status
+address,HOT,C,throughput_mops,2.09,digitized_approximate,"PDF p10, Figure8a",available
+dblp,HOT,C,throughput_mops,1.93,digitized_approximate,"PDF p10, Figure8a",available
+email,HOT,C,throughput_mops,1.91,digitized_approximate,"PDF p10, Figure8a",available
+geoname,HOT,C,throughput_mops,2.27,digitized_approximate,"PDF p10, Figure8a",available
+idcard,HOT,C,throughput_mops,1.92,digitized_approximate,"PDF p10, Figure8a",available
+imdb,HOT,C,throughput_mops,2.0,digitized_approximate,"PDF p10, Figure8a",available
+phone,HOT,C,throughput_mops,2.01,digitized_approximate,"PDF p10, Figure8a",available
+rands,HOT,C,throughput_mops,2.63,digitized_approximate,"PDF p10, Figure8a",available
+reddit,HOT,C,throughput_mops,1.9,digitized_approximate,"PDF p10, Figure8a",available
+url,HOT,C,throughput_mops,1.27,digitized_approximate,"PDF p10, Figure8a",available
+wiki,HOT,C,throughput_mops,1.68,digitized_approximate,"PDF p10, Figure8a",available
+address,ART,C,throughput_mops,1.83,digitized_approximate,"PDF p10, Figure8a",available
+dblp,ART,C,throughput_mops,1.31,digitized_approximate,"PDF p10, Figure8a",available
+email,ART,C,throughput_mops,1.12,digitized_approximate,"PDF p10, Figure8a",available
+geoname,ART,C,throughput_mops,2.27,digitized_approximate,"PDF p10, Figure8a",available
+idcard,ART,C,throughput_mops,1.63,digitized_approximate,"PDF p10, Figure8a",available
+imdb,ART,C,throughput_mops,1.98,digitized_approximate,"PDF p10, Figure8a",available
+phone,ART,C,throughput_mops,2.39,digitized_approximate,"PDF p10, Figure8a",available
+rands,ART,C,throughput_mops,3.25,digitized_approximate,"PDF p10, Figure8a",available
+reddit,ART,C,throughput_mops,2.39,digitized_approximate,"PDF p10, Figure8a",available
+url,ART,C,throughput_mops,0.78,digitized_approximate,"PDF p10, Figure8a",available
+wiki,ART,C,throughput_mops,1.37,digitized_approximate,"PDF p10, Figure8a",available
+address,SIndex,C,throughput_mops,0.74,digitized_approximate,"PDF p10, Figure8a",available
+dblp,SIndex,C,throughput_mops,0.85,digitized_approximate,"PDF p10, Figure8a",available
+email,SIndex,C,throughput_mops,0.73,digitized_approximate,"PDF p10, Figure8a",available
+geoname,SIndex,C,throughput_mops,0.91,digitized_approximate,"PDF p10, Figure8a",available
+idcard,SIndex,C,throughput_mops,1.38,digitized_approximate,"PDF p10, Figure8a",available
+imdb,SIndex,C,throughput_mops,1.01,digitized_approximate,"PDF p10, Figure8a",available
+phone,SIndex,C,throughput_mops,1.36,digitized_approximate,"PDF p10, Figure8a",available
+rands,SIndex,C,throughput_mops,1.25,digitized_approximate,"PDF p10, Figure8a",available
+reddit,SIndex,C,throughput_mops,0.95,digitized_approximate,"PDF p10, Figure8a",available
+url,SIndex,C,throughput_mops,0.49,digitized_approximate,"PDF p10, Figure8a",available
+wiki,SIndex,C,throughput_mops,0.71,digitized_approximate,"PDF p10, Figure8a",available
+address,RSS,C,throughput_mops,1.38,digitized_approximate,"PDF p10, Figure8a",available
+dblp,RSS,C,throughput_mops,1.07,digitized_approximate,"PDF p10, Figure8a",available
+email,RSS,C,throughput_mops,1.44,digitized_approximate,"PDF p10, Figure8a",available
+geoname,RSS,C,throughput_mops,1.9,digitized_approximate,"PDF p10, Figure8a",available
+idcard,RSS,C,throughput_mops,1.8,digitized_approximate,"PDF p10, Figure8a",available
+imdb,RSS,C,throughput_mops,1.98,digitized_approximate,"PDF p10, Figure8a",available
+phone,RSS,C,throughput_mops,1.85,digitized_approximate,"PDF p10, Figure8a",available
+rands,RSS,C,throughput_mops,1.2,digitized_approximate,"PDF p10, Figure8a",available
+reddit,RSS,C,throughput_mops,1.82,digitized_approximate,"PDF p10, Figure8a",available
+url,RSS,C,throughput_mops,0.63,digitized_approximate,"PDF p10, Figure8a",available
+wiki,RSS,C,throughput_mops,1.35,digitized_approximate,"PDF p10, Figure8a",available
+address,SLIPP,C,throughput_mops,0.78,digitized_approximate,"PDF p10, Figure8a",available
+dblp,SLIPP,C,throughput_mops,0.49,digitized_approximate,"PDF p10, Figure8a",available
+email,SLIPP,C,throughput_mops,0.7,digitized_approximate,"PDF p10, Figure8a",available
+geoname,SLIPP,C,throughput_mops,1.13,digitized_approximate,"PDF p10, Figure8a",available
+idcard,SLIPP,C,throughput_mops,0.74,digitized_approximate,"PDF p10, Figure8a",available
+imdb,SLIPP,C,throughput_mops,1.09,digitized_approximate,"PDF p10, Figure8a",available
+phone,SLIPP,C,throughput_mops,0.96,digitized_approximate,"PDF p10, Figure8a",available
+rands,SLIPP,C,throughput_mops,1.08,digitized_approximate,"PDF p10, Figure8a",available
+reddit,SLIPP,C,throughput_mops,1.19,digitized_approximate,"PDF p10, Figure8a",available
+url,SLIPP,C,throughput_mops,0.16,digitized_approximate,"PDF p10, Figure8a",available
+wiki,SLIPP,C,throughput_mops,0.74,digitized_approximate,"PDF p10, Figure8a",available
+address,LITS,C,throughput_mops,2.8,digitized_approximate,"PDF p10, Figure8a",available
+dblp,LITS,C,throughput_mops,2.07,digitized_approximate,"PDF p10, Figure8a",available
+email,LITS,C,throughput_mops,2.13,digitized_approximate,"PDF p10, Figure8a",available
+geoname,LITS,C,throughput_mops,3.54,digitized_approximate,"PDF p10, Figure8a",available
+idcard,LITS,C,throughput_mops,3.13,digitized_approximate,"PDF p10, Figure8a",available
+imdb,LITS,C,throughput_mops,2.83,digitized_approximate,"PDF p10, Figure8a",available
+phone,LITS,C,throughput_mops,3.09,digitized_approximate,"PDF p10, Figure8a",available
+rands,LITS,C,throughput_mops,3.47,digitized_approximate,"PDF p10, Figure8a",available
+reddit,LITS,C,throughput_mops,3.44,digitized_approximate,"PDF p10, Figure8a",available
+url,LITS,C,throughput_mops,1.38,digitized_approximate,"PDF p10, Figure8a",available
+wiki,LITS,C,throughput_mops,2.46,digitized_approximate,"PDF p10, Figure8a",available
+address,HOT,insert,throughput_mops,0.93,digitized_approximate,"PDF p10, Figure8b",available
+dblp,HOT,insert,throughput_mops,0.64,digitized_approximate,"PDF p10, Figure8b",available
+email,HOT,insert,throughput_mops,0.92,digitized_approximate,"PDF p10, Figure8b",available
+geoname,HOT,insert,throughput_mops,1.23,digitized_approximate,"PDF p10, Figure8b",available
+idcard,HOT,insert,throughput_mops,1.1,digitized_approximate,"PDF p10, Figure8b",available
+imdb,HOT,insert,throughput_mops,1.21,digitized_approximate,"PDF p10, Figure8b",available
+phone,HOT,insert,throughput_mops,1.18,digitized_approximate,"PDF p10, Figure8b",available
+rands,HOT,insert,throughput_mops,1.03,digitized_approximate,"PDF p10, Figure8b",available
+reddit,HOT,insert,throughput_mops,1.18,digitized_approximate,"PDF p10, Figure8b",available
+url,HOT,insert,throughput_mops,0.68,digitized_approximate,"PDF p10, Figure8b",available
+wiki,HOT,insert,throughput_mops,0.97,digitized_approximate,"PDF p10, Figure8b",available
+address,ART,insert,throughput_mops,1.19,digitized_approximate,"PDF p10, Figure8b",available
+dblp,ART,insert,throughput_mops,0.82,digitized_approximate,"PDF p10, Figure8b",available
+email,ART,insert,throughput_mops,1.0,digitized_approximate,"PDF p10, Figure8b",available
+geoname,ART,insert,throughput_mops,1.49,digitized_approximate,"PDF p10, Figure8b",available
+idcard,ART,insert,throughput_mops,1.06,digitized_approximate,"PDF p10, Figure8b",available
+imdb,ART,insert,throughput_mops,1.34,digitized_approximate,"PDF p10, Figure8b",available
+phone,ART,insert,throughput_mops,1.44,digitized_approximate,"PDF p10, Figure8b",available
+rands,ART,insert,throughput_mops,1.47,digitized_approximate,"PDF p10, Figure8b",available
+reddit,ART,insert,throughput_mops,1.54,digitized_approximate,"PDF p10, Figure8b",available
+url,ART,insert,throughput_mops,0.59,digitized_approximate,"PDF p10, Figure8b",available
+wiki,ART,insert,throughput_mops,1.11,digitized_approximate,"PDF p10, Figure8b",available
+address,SIndex,insert,throughput_mops,0.34,digitized_approximate,"PDF p10, Figure8b",available
+dblp,SIndex,insert,throughput_mops,0.38,digitized_approximate,"PDF p10, Figure8b",available
+email,SIndex,insert,throughput_mops,0.42,digitized_approximate,"PDF p10, Figure8b",available
+geoname,SIndex,insert,throughput_mops,0.48,digitized_approximate,"PDF p10, Figure8b",available
+idcard,SIndex,insert,throughput_mops,0.58,digitized_approximate,"PDF p10, Figure8b",available
+imdb,SIndex,insert,throughput_mops,0.49,digitized_approximate,"PDF p10, Figure8b",available
+phone,SIndex,insert,throughput_mops,0.57,digitized_approximate,"PDF p10, Figure8b",available
+rands,SIndex,insert,throughput_mops,0.46,digitized_approximate,"PDF p10, Figure8b",available
+reddit,SIndex,insert,throughput_mops,0.52,digitized_approximate,"PDF p10, Figure8b",available
+url,SIndex,insert,throughput_mops,0.25,digitized_approximate,"PDF p10, Figure8b",available
+wiki,SIndex,insert,throughput_mops,0.33,digitized_approximate,"PDF p10, Figure8b",available
+address,LITS,insert,throughput_mops,1.55,digitized_approximate,"PDF p10, Figure8b",available
+dblp,LITS,insert,throughput_mops,0.96,digitized_approximate,"PDF p10, Figure8b",available
+email,LITS,insert,throughput_mops,1.1,digitized_approximate,"PDF p10, Figure8b",available
+geoname,LITS,insert,throughput_mops,1.67,digitized_approximate,"PDF p10, Figure8b",available
+idcard,LITS,insert,throughput_mops,2.27,digitized_approximate,"PDF p10, Figure8b",available
+imdb,LITS,insert,throughput_mops,1.74,digitized_approximate,"PDF p10, Figure8b",available
+phone,LITS,insert,throughput_mops,1.58,digitized_approximate,"PDF p10, Figure8b",available
+rands,LITS,insert,throughput_mops,2.42,digitized_approximate,"PDF p10, Figure8b",available
+reddit,LITS,insert,throughput_mops,1.83,digitized_approximate,"PDF p10, Figure8b",available
+url,LITS,insert,throughput_mops,0.69,digitized_approximate,"PDF p10, Figure8b",available
+wiki,LITS,insert,throughput_mops,1.21,digitized_approximate,"PDF p10, Figure8b",available
+address,HOT,A,throughput_mops,1.44,digitized_approximate,"PDF p10, Figure9-A",available
+dblp,HOT,A,throughput_mops,1.27,digitized_approximate,"PDF p10, Figure9-A",available
+url,HOT,A,throughput_mops,0.91,digitized_approximate,"PDF p10, Figure9-A",available
+wiki,HOT,A,throughput_mops,1.26,digitized_approximate,"PDF p10, Figure9-A",available
+address,ART,A,throughput_mops,1.46,digitized_approximate,"PDF p10, Figure9-A",available
+dblp,ART,A,throughput_mops,1.25,digitized_approximate,"PDF p10, Figure9-A",available
+url,ART,A,throughput_mops,0.73,digitized_approximate,"PDF p10, Figure9-A",available
+wiki,ART,A,throughput_mops,1.33,digitized_approximate,"PDF p10, Figure9-A",available
+address,SIndex,A,throughput_mops,0.75,digitized_approximate,"PDF p10, Figure9-A",available
+dblp,SIndex,A,throughput_mops,0.71,digitized_approximate,"PDF p10, Figure9-A",available
+url,SIndex,A,throughput_mops,0.59,digitized_approximate,"PDF p10, Figure9-A",available
+wiki,SIndex,A,throughput_mops,0.53,digitized_approximate,"PDF p10, Figure9-A",available
+address,LITS,A,throughput_mops,2.16,digitized_approximate,"PDF p10, Figure9-A",available
+dblp,LITS,A,throughput_mops,1.44,digitized_approximate,"PDF p10, Figure9-A",available
+url,LITS,A,throughput_mops,1.03,digitized_approximate,"PDF p10, Figure9-A",available
+wiki,LITS,A,throughput_mops,1.81,digitized_approximate,"PDF p10, Figure9-A",available
+address,HOT,B,throughput_mops,1.84,digitized_approximate,"PDF p10, Figure9-B",available
+dblp,HOT,B,throughput_mops,1.85,digitized_approximate,"PDF p10, Figure9-B",available
+url,HOT,B,throughput_mops,1.17,digitized_approximate,"PDF p10, Figure9-B",available
+wiki,HOT,B,throughput_mops,1.64,digitized_approximate,"PDF p10, Figure9-B",available
+address,ART,B,throughput_mops,1.62,digitized_approximate,"PDF p10, Figure9-B",available
+dblp,ART,B,throughput_mops,1.31,digitized_approximate,"PDF p10, Figure9-B",available
+url,ART,B,throughput_mops,0.77,digitized_approximate,"PDF p10, Figure9-B",available
+wiki,ART,B,throughput_mops,1.38,digitized_approximate,"PDF p10, Figure9-B",available
+address,SIndex,B,throughput_mops,0.82,digitized_approximate,"PDF p10, Figure9-B",available
+dblp,SIndex,B,throughput_mops,0.87,digitized_approximate,"PDF p10, Figure9-B",available
+url,SIndex,B,throughput_mops,0.5,digitized_approximate,"PDF p10, Figure9-B",available
+wiki,SIndex,B,throughput_mops,0.7,digitized_approximate,"PDF p10, Figure9-B",available
+address,LITS,B,throughput_mops,2.41,digitized_approximate,"PDF p10, Figure9-B",available
+dblp,LITS,B,throughput_mops,2.01,digitized_approximate,"PDF p10, Figure9-B",available
+url,LITS,B,throughput_mops,1.31,digitized_approximate,"PDF p10, Figure9-B",available
+wiki,LITS,B,throughput_mops,2.39,digitized_approximate,"PDF p10, Figure9-B",available
+address,HOT,D,throughput_mops,3.7,digitized_approximate,"PDF p10, Figure9-D",available
+dblp,HOT,D,throughput_mops,3.24,digitized_approximate,"PDF p10, Figure9-D",available
+url,HOT,D,throughput_mops,2.5,digitized_approximate,"PDF p10, Figure9-D",available
+wiki,HOT,D,throughput_mops,3.35,digitized_approximate,"PDF p10, Figure9-D",available
+address,ART,D,throughput_mops,4.07,digitized_approximate,"PDF p10, Figure9-D",available
+dblp,ART,D,throughput_mops,3.16,digitized_approximate,"PDF p10, Figure9-D",available
+url,ART,D,throughput_mops,2.19,digitized_approximate,"PDF p10, Figure9-D",available
+wiki,ART,D,throughput_mops,3.67,digitized_approximate,"PDF p10, Figure9-D",available
+address,SIndex,D,throughput_mops,1.33,digitized_approximate,"PDF p10, Figure9-D",available
+dblp,SIndex,D,throughput_mops,2.08,digitized_approximate,"PDF p10, Figure9-D",available
+url,SIndex,D,throughput_mops,1.38,digitized_approximate,"PDF p10, Figure9-D",available
+wiki,SIndex,D,throughput_mops,1.42,digitized_approximate,"PDF p10, Figure9-D",available
+address,LITS,D,throughput_mops,5.31,digitized_approximate,"PDF p10, Figure9-D",available
+dblp,LITS,D,throughput_mops,3.75,digitized_approximate,"PDF p10, Figure9-D",available
+url,LITS,D,throughput_mops,2.82,digitized_approximate,"PDF p10, Figure9-D",available
+wiki,LITS,D,throughput_mops,4.55,digitized_approximate,"PDF p10, Figure9-D",available
+address,HOT,E,throughput_mops,0.55,digitized_approximate,"PDF p10, Figure9-E",available
+dblp,HOT,E,throughput_mops,0.41,digitized_approximate,"PDF p10, Figure9-E",available
+url,HOT,E,throughput_mops,0.4,digitized_approximate,"PDF p10, Figure9-E",available
+wiki,HOT,E,throughput_mops,0.49,digitized_approximate,"PDF p10, Figure9-E",available
+address,ART,E,throughput_mops,0.44,digitized_approximate,"PDF p10, Figure9-E",available
+dblp,ART,E,throughput_mops,0.35,digitized_approximate,"PDF p10, Figure9-E",available
+url,ART,E,throughput_mops,0.31,digitized_approximate,"PDF p10, Figure9-E",available
+wiki,ART,E,throughput_mops,0.43,digitized_approximate,"PDF p10, Figure9-E",available
+address,SIndex,E,throughput_mops,0.16,digitized_approximate,"PDF p10, Figure9-E",available
+dblp,SIndex,E,throughput_mops,0.15,digitized_approximate,"PDF p10, Figure9-E",available
+url,SIndex,E,throughput_mops,0.14,digitized_approximate,"PDF p10, Figure9-E",available
+wiki,SIndex,E,throughput_mops,0.16,digitized_approximate,"PDF p10, Figure9-E",available
+address,LITS,E,throughput_mops,0.58,digitized_approximate,"PDF p10, Figure9-E",available
+dblp,LITS,E,throughput_mops,0.45,digitized_approximate,"PDF p10, Figure9-E",available
+url,LITS,E,throughput_mops,0.38,digitized_approximate,"PDF p10, Figure9-E",available
+wiki,LITS,E,throughput_mops,0.51,digitized_approximate,"PDF p10, Figure9-E",available
+address,HOT,F,throughput_mops,1.13,digitized_approximate,"PDF p10, Figure9-F",available
+dblp,HOT,F,throughput_mops,1.09,digitized_approximate,"PDF p10, Figure9-F",available
+url,HOT,F,throughput_mops,0.84,digitized_approximate,"PDF p10, Figure9-F",available
+wiki,HOT,F,throughput_mops,1.14,digitized_approximate,"PDF p10, Figure9-F",available
+address,ART,F,throughput_mops,1.36,digitized_approximate,"PDF p10, Figure9-F",available
+dblp,ART,F,throughput_mops,1.16,digitized_approximate,"PDF p10, Figure9-F",available
+url,ART,F,throughput_mops,0.66,digitized_approximate,"PDF p10, Figure9-F",available
+wiki,ART,F,throughput_mops,1.18,digitized_approximate,"PDF p10, Figure9-F",available
+address,SIndex,F,throughput_mops,0.61,digitized_approximate,"PDF p10, Figure9-F",available
+dblp,SIndex,F,throughput_mops,0.63,digitized_approximate,"PDF p10, Figure9-F",available
+url,SIndex,F,throughput_mops,0.5,digitized_approximate,"PDF p10, Figure9-F",available
+wiki,SIndex,F,throughput_mops,0.4,digitized_approximate,"PDF p10, Figure9-F",available
+address,LITS,F,throughput_mops,1.98,digitized_approximate,"PDF p10, Figure9-F",available
+dblp,LITS,F,throughput_mops,1.25,digitized_approximate,"PDF p10, Figure9-F",available
+url,LITS,F,throughput_mops,0.96,digitized_approximate,"PDF p10, Figure9-F",available
+wiki,LITS,F,throughput_mops,1.59,digitized_approximate,"PDF p10, Figure9-F",available
+address,HOT,delete,throughput_mops,1.17,digitized_approximate,"PDF p10, Figure9-delete",available
+dblp,HOT,delete,throughput_mops,1.17,digitized_approximate,"PDF p10, Figure9-delete",available
+url,HOT,delete,throughput_mops,0.84,digitized_approximate,"PDF p10, Figure9-delete",available
+wiki,HOT,delete,throughput_mops,1.07,digitized_approximate,"PDF p10, Figure9-delete",available
+address,ART,delete,throughput_mops,1.57,digitized_approximate,"PDF p10, Figure9-delete",available
+dblp,ART,delete,throughput_mops,1.33,digitized_approximate,"PDF p10, Figure9-delete",available
+url,ART,delete,throughput_mops,0.81,digitized_approximate,"PDF p10, Figure9-delete",available
+wiki,ART,delete,throughput_mops,1.31,digitized_approximate,"PDF p10, Figure9-delete",available
+address,SIndex,delete,throughput_mops,0.61,digitized_approximate,"PDF p10, Figure9-delete",available
+dblp,SIndex,delete,throughput_mops,0.83,digitized_approximate,"PDF p10, Figure9-delete",available
+url,SIndex,delete,throughput_mops,0.56,digitized_approximate,"PDF p10, Figure9-delete",available
+wiki,SIndex,delete,throughput_mops,0.68,digitized_approximate,"PDF p10, Figure9-delete",available
+address,LITS,delete,throughput_mops,1.85,digitized_approximate,"PDF p10, Figure9-delete",available
+dblp,LITS,delete,throughput_mops,1.28,digitized_approximate,"PDF p10, Figure9-delete",available
+url,LITS,delete,throughput_mops,0.85,digitized_approximate,"PDF p10, Figure9-delete",available
+wiki,LITS,delete,throughput_mops,1.38,digitized_approximate,"PDF p10, Figure9-delete",available
+address,HOT,Z,throughput_mops,2.9,digitized_approximate,"PDF p10, Figure10",available
+dblp,HOT,Z,throughput_mops,2.85,digitized_approximate,"PDF p10, Figure10",available
+email,HOT,Z,throughput_mops,2.62,digitized_approximate,"PDF p10, Figure10",available
+geoname,HOT,Z,throughput_mops,3.27,digitized_approximate,"PDF p10, Figure10",available
+idcard,HOT,Z,throughput_mops,2.83,digitized_approximate,"PDF p10, Figure10",available
+imdb,HOT,Z,throughput_mops,3.11,digitized_approximate,"PDF p10, Figure10",available
+phone,HOT,Z,throughput_mops,2.89,digitized_approximate,"PDF p10, Figure10",available
+rands,HOT,Z,throughput_mops,3.44,digitized_approximate,"PDF p10, Figure10",available
+reddit,HOT,Z,throughput_mops,2.64,digitized_approximate,"PDF p10, Figure10",available
+url,HOT,Z,throughput_mops,1.79,digitized_approximate,"PDF p10, Figure10",available
+wiki,HOT,Z,throughput_mops,2.32,digitized_approximate,"PDF p10, Figure10",available
+address,ART,Z,throughput_mops,2.75,digitized_approximate,"PDF p10, Figure10",available
+dblp,ART,Z,throughput_mops,2.04,digitized_approximate,"PDF p10, Figure10",available
+email,ART,Z,throughput_mops,1.98,digitized_approximate,"PDF p10, Figure10",available
+geoname,ART,Z,throughput_mops,3.27,digitized_approximate,"PDF p10, Figure10",available
+idcard,ART,Z,throughput_mops,2.45,digitized_approximate,"PDF p10, Figure10",available
+imdb,ART,Z,throughput_mops,3.03,digitized_approximate,"PDF p10, Figure10",available
+phone,ART,Z,throughput_mops,3.3,digitized_approximate,"PDF p10, Figure10",available
+rands,ART,Z,throughput_mops,4.55,digitized_approximate,"PDF p10, Figure10",available
+reddit,ART,Z,throughput_mops,3.32,digitized_approximate,"PDF p10, Figure10",available
+url,ART,Z,throughput_mops,1.21,digitized_approximate,"PDF p10, Figure10",available
+wiki,ART,Z,throughput_mops,2.08,digitized_approximate,"PDF p10, Figure10",available
+address,LITS,Z,throughput_mops,4.7,digitized_approximate,"PDF p10, Figure10",available
+dblp,LITS,Z,throughput_mops,3.11,digitized_approximate,"PDF p10, Figure10",available
+email,LITS,Z,throughput_mops,3.16,digitized_approximate,"PDF p10, Figure10",available
+geoname,LITS,Z,throughput_mops,5.44,digitized_approximate,"PDF p10, Figure10",available
+idcard,LITS,Z,throughput_mops,5.47,digitized_approximate,"PDF p10, Figure10",available
+imdb,LITS,Z,throughput_mops,4.88,digitized_approximate,"PDF p10, Figure10",available
+phone,LITS,Z,throughput_mops,5.05,digitized_approximate,"PDF p10, Figure10",available
+rands,LITS,Z,throughput_mops,5.44,digitized_approximate,"PDF p10, Figure10",available
+reddit,LITS,Z,throughput_mops,5.05,digitized_approximate,"PDF p10, Figure10",available
+url,LITS,Z,throughput_mops,1.8,digitized_approximate,"PDF p10, Figure10",available
+wiki,LITS,Z,throughput_mops,3.49,digitized_approximate,"PDF p10, Figure10",available
+address,LITS,bulkload,build_seconds,7.6,digitized_approximate,"PDF p11, Figure11-left",available
+dblp,LITS,bulkload,build_seconds,3.6,digitized_approximate,"PDF p11, Figure11-left",available
+url,LITS,bulkload,build_seconds,37.6,digitized_approximate,"PDF p11, Figure11-left",available
+wiki,LITS,bulkload,build_seconds,13.7,digitized_approximate,"PDF p11, Figure11-left",available
+address,HOT,bulkload,build_seconds,11.4,digitized_approximate,"PDF p11, Figure11-left",available
+dblp,HOT,bulkload,build_seconds,3.4,digitized_approximate,"PDF p11, Figure11-left",available
+url,HOT,bulkload,build_seconds,26.1,digitized_approximate,"PDF p11, Figure11-left",available
+wiki,HOT,bulkload,build_seconds,13.6,digitized_approximate,"PDF p11, Figure11-left",available
+address,ART,bulkload,build_seconds,5.3,digitized_approximate,"PDF p11, Figure11-left",available
+dblp,ART,bulkload,build_seconds,1.5,digitized_approximate,"PDF p11, Figure11-left",available
+url,ART,bulkload,build_seconds,11.8,digitized_approximate,"PDF p11, Figure11-left",available
+wiki,ART,bulkload,build_seconds,6.4,digitized_approximate,"PDF p11, Figure11-left",available
+address,HOT,bulkload,index_gib,0.448,digitized_approximate,"PDF p11, Figure11-right",available
+address,HOT,bulkload,plotted_total_gib,1.453,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,HOT,bulkload,index_gib,0.094,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,HOT,bulkload,plotted_total_gib,0.628,digitized_approximate,"PDF p11, Figure11-right",available
+url,HOT,bulkload,index_gib,0.854,digitized_approximate,"PDF p11, Figure11-right",available
+url,HOT,bulkload,plotted_total_gib,5.799,digitized_approximate,"PDF p11, Figure11-right",available
+wiki,HOT,bulkload,index_gib,0.556,digitized_approximate,"PDF p11, Figure11-right",available
+wiki,HOT,bulkload,plotted_total_gib,1.64,digitized_approximate,"PDF p11, Figure11-right",available
+address,ART,bulkload,index_gib,1.385,digitized_approximate,"PDF p11, Figure11-right",available
+address,ART,bulkload,plotted_total_gib,2.39,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,ART,bulkload,index_gib,0.273,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,ART,bulkload,plotted_total_gib,0.808,digitized_approximate,"PDF p11, Figure11-right",available
+url,ART,bulkload,index_gib,2.588,digitized_approximate,"PDF p11, Figure11-right",available
+url,ART,bulkload,plotted_total_gib,7.533,digitized_approximate,"PDF p11, Figure11-right",available
+wiki,ART,bulkload,index_gib,1.667,digitized_approximate,"PDF p11, Figure11-right",available
+wiki,ART,bulkload,plotted_total_gib,2.751,digitized_approximate,"PDF p11, Figure11-right",available
+address,SIndex,bulkload,index_gib,3.634,digitized_approximate,"PDF p11, Figure11-right",available
+address,SIndex,bulkload,plotted_total_gib,4.639,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,SIndex,bulkload,index_gib,1.24,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,SIndex,bulkload,plotted_total_gib,1.775,digitized_approximate,"PDF p11, Figure11-right",available
+url,SIndex,bulkload,index_gib,,digitized_approximate,"PDF p11, Figure11-right",above_axis_10GiB
+url,SIndex,bulkload,plotted_total_gib,,digitized_approximate,"PDF p11, Figure11-right",above_axis_10GiB
+wiki,SIndex,bulkload,index_gib,,digitized_approximate,"PDF p11, Figure11-right",above_axis_10GiB
+wiki,SIndex,bulkload,plotted_total_gib,,digitized_approximate,"PDF p11, Figure11-right",above_axis_10GiB
+address,RSS,bulkload,index_gib,0.003,digitized_approximate,"PDF p11, Figure11-right",available
+address,RSS,bulkload,plotted_total_gib,1.008,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,RSS,bulkload,index_gib,0.003,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,RSS,bulkload,plotted_total_gib,0.537,digitized_approximate,"PDF p11, Figure11-right",available
+url,RSS,bulkload,index_gib,0.064,digitized_approximate,"PDF p11, Figure11-right",available
+url,RSS,bulkload,plotted_total_gib,5.01,digitized_approximate,"PDF p11, Figure11-right",available
+wiki,RSS,bulkload,index_gib,0.006,digitized_approximate,"PDF p11, Figure11-right",available
+wiki,RSS,bulkload,plotted_total_gib,1.09,digitized_approximate,"PDF p11, Figure11-right",available
+address,LITS,bulkload,index_gib,1.27,digitized_approximate,"PDF p11, Figure11-right",available
+address,LITS,bulkload,plotted_total_gib,2.274,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,LITS,bulkload,index_gib,0.217,digitized_approximate,"PDF p11, Figure11-right",available
+dblp,LITS,bulkload,plotted_total_gib,0.751,digitized_approximate,"PDF p11, Figure11-right",available
+url,LITS,bulkload,index_gib,1.898,digitized_approximate,"PDF p11, Figure11-right",available
+url,LITS,bulkload,plotted_total_gib,6.844,digitized_approximate,"PDF p11, Figure11-right",available
+wiki,LITS,bulkload,index_gib,1.529,digitized_approximate,"PDF p11, Figure11-right",available
+wiki,LITS,bulkload,plotted_total_gib,2.613,digitized_approximate,"PDF p11, Figure11-right",available
+address,LITS,bulkload,mean_base_height,2.7,exact_transcription,"PDF p11, Table3",available
+address,LITS,bulkload,mean_hot_height,0.2,exact_transcription,"PDF p11, Table3",available
+address,HOT,bulkload,mean_height,7,exact_transcription,"PDF p11, Table3",available
+address,ART,bulkload,mean_height,10.2,exact_transcription,"PDF p11, Table3",available
+address,SIndex,bulkload,mean_height,2,exact_transcription,"PDF p11, Table3",available
+address,RSS,bulkload,mean_height,2,exact_transcription,"PDF p11, Table3",available
+address,SLIPP,bulkload,mean_height,4.9,exact_transcription,"PDF p11, Table3",available
+dblp,LITS,bulkload,mean_base_height,2.7,exact_transcription,"PDF p11, Table3",available
+dblp,LITS,bulkload,mean_hot_height,1.7,exact_transcription,"PDF p11, Table3",available
+dblp,HOT,bulkload,mean_height,6.8,exact_transcription,"PDF p11, Table3",available
+dblp,ART,bulkload,mean_height,14.1,exact_transcription,"PDF p11, Table3",available
+dblp,SIndex,bulkload,mean_height,2,exact_transcription,"PDF p11, Table3",available
+dblp,RSS,bulkload,mean_height,2.2,exact_transcription,"PDF p11, Table3",available
+dblp,SLIPP,bulkload,mean_height,7.3,exact_transcription,"PDF p11, Table3",available
+url,LITS,bulkload,mean_base_height,3,exact_transcription,"PDF p11, Table3",available
+url,LITS,bulkload,mean_hot_height,2.1,exact_transcription,"PDF p11, Table3",available
+url,HOT,bulkload,mean_height,7.8,exact_transcription,"PDF p11, Table3",available
+url,ART,bulkload,mean_height,16.1,exact_transcription,"PDF p11, Table3",available
+url,SIndex,bulkload,mean_height,2,exact_transcription,"PDF p11, Table3",available
+url,RSS,bulkload,mean_height,3.7,exact_transcription,"PDF p11, Table3",available
+url,SLIPP,bulkload,mean_height,9.1,exact_transcription,"PDF p11, Table3",available
+wiki,LITS,bulkload,mean_base_height,2.9,exact_transcription,"PDF p11, Table3",available
+wiki,LITS,bulkload,mean_hot_height,1,exact_transcription,"PDF p11, Table3",available
+wiki,HOT,bulkload,mean_height,7.8,exact_transcription,"PDF p11, Table3",available
+wiki,ART,bulkload,mean_height,11.6,exact_transcription,"PDF p11, Table3",available
+wiki,SIndex,bulkload,mean_height,2,exact_transcription,"PDF p11, Table3",available
+wiki,RSS,bulkload,mean_height,2.1,exact_transcription,"PDF p11, Table3",available
+wiki,SLIPP,bulkload,mean_height,5.7,exact_transcription,"PDF p11, Table3",available
+rands,LIT,bulkload,global_gpkl,6.12,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+rands,LIT,bulkload,local_gpkl,2.42,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+rands,LIT,C,throughput_mops,3.37,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+rands,HOT,C,throughput_mops,2.62,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+rands,ART,C,throughput_mops,3.24,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+rands,LIT,insert,throughput_mops,2.41,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+rands,HOT,insert,throughput_mops,1.03,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+rands,ART,insert,throughput_mops,1.47,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+reddit,LIT,bulkload,global_gpkl,8.24,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+reddit,LIT,bulkload,local_gpkl,3.48,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+reddit,LIT,C,throughput_mops,3.01,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+reddit,HOT,C,throughput_mops,1.9,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+reddit,ART,C,throughput_mops,2.39,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+reddit,LIT,insert,throughput_mops,1.74,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+reddit,HOT,insert,throughput_mops,1.17,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+reddit,ART,insert,throughput_mops,1.52,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+geoname,LIT,bulkload,global_gpkl,10.36,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+geoname,LIT,bulkload,local_gpkl,4.75,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+geoname,LIT,C,throughput_mops,2.88,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+geoname,HOT,C,throughput_mops,2.27,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+geoname,ART,C,throughput_mops,2.27,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+geoname,LIT,insert,throughput_mops,1.62,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+geoname,HOT,insert,throughput_mops,1.26,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+geoname,ART,insert,throughput_mops,1.45,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+imdb,LIT,bulkload,global_gpkl,10.51,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+imdb,LIT,bulkload,local_gpkl,3.79,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+imdb,LIT,C,throughput_mops,2.63,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+imdb,HOT,C,throughput_mops,2,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+imdb,ART,C,throughput_mops,1.97,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+imdb,LIT,insert,throughput_mops,1.88,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+imdb,HOT,insert,throughput_mops,1.23,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+imdb,ART,insert,throughput_mops,1.35,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+phone,LIT,bulkload,global_gpkl,10.84,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+phone,LIT,bulkload,local_gpkl,4.01,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+phone,LIT,C,throughput_mops,2.92,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+phone,HOT,C,throughput_mops,2.01,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+phone,ART,C,throughput_mops,2.38,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+phone,LIT,insert,throughput_mops,1.53,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+phone,HOT,insert,throughput_mops,1.18,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+phone,ART,insert,throughput_mops,1.43,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+address,LIT,bulkload,global_gpkl,12.61,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+address,LIT,bulkload,local_gpkl,6.55,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+address,LIT,C,throughput_mops,2.23,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+address,HOT,C,throughput_mops,2.08,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+address,ART,C,throughput_mops,1.83,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+address,LIT,insert,throughput_mops,1.52,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+address,HOT,insert,throughput_mops,0.94,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+address,ART,insert,throughput_mops,1.19,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+idcard,LIT,bulkload,global_gpkl,12.89,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+idcard,LIT,bulkload,local_gpkl,5.04,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+idcard,LIT,C,throughput_mops,3.19,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+idcard,HOT,C,throughput_mops,1.92,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+idcard,ART,C,throughput_mops,1.62,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+idcard,LIT,insert,throughput_mops,2.01,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+idcard,HOT,insert,throughput_mops,1.03,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+idcard,ART,insert,throughput_mops,1.02,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+wiki,LIT,bulkload,global_gpkl,14.32,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+wiki,LIT,bulkload,local_gpkl,6.23,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+wiki,LIT,C,throughput_mops,1.94,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+wiki,HOT,C,throughput_mops,1.68,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+wiki,ART,C,throughput_mops,1.36,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+wiki,LIT,insert,throughput_mops,1.17,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+wiki,HOT,insert,throughput_mops,0.98,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+wiki,ART,insert,throughput_mops,1.1,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+email,LIT,bulkload,global_gpkl,15.32,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+email,LIT,bulkload,local_gpkl,5.86,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+email,LIT,C,throughput_mops,1.88,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+email,HOT,C,throughput_mops,1.89,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+email,ART,C,throughput_mops,1.11,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+email,LIT,insert,throughput_mops,1.06,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+email,HOT,insert,throughput_mops,0.92,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+email,ART,insert,throughput_mops,1,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+dblp,LIT,bulkload,global_gpkl,20.79,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+dblp,LIT,bulkload,local_gpkl,10.19,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+dblp,LIT,C,throughput_mops,1.55,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+dblp,HOT,C,throughput_mops,1.93,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+dblp,ART,C,throughput_mops,1.3,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+dblp,LIT,insert,throughput_mops,0.88,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+dblp,HOT,insert,throughput_mops,0.72,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+dblp,ART,insert,throughput_mops,0.83,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+url,LIT,bulkload,global_gpkl,47.61,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+url,LIT,bulkload,local_gpkl,17.79,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+url,LIT,C,throughput_mops,0.83,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+url,HOT,C,throughput_mops,1.27,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+url,ART,C,throughput_mops,0.78,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+url,LIT,insert,throughput_mops,0.54,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+url,HOT,insert,throughput_mops,0.68,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available
+url,ART,insert,throughput_mops,0.58,exact_transcription,"PDF p8, Table2 (LIT, not full LITS)",available

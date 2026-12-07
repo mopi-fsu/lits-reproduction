@@ -1,0 +1,107 @@
+% BASELINE DRAFT: the assigned member should verify, rewrite and edit this section.
+% Preserve verified evidence, citations and distinctions between measurement sets.
+% Section owner: assign in WRITING_ASSIGNMENTS.csv.
+\section{Technical Approach}
+\subsection{Representation and Input Contract}
+The index stores unique, nonempty string keys and 64-bit values. The common benchmark contract accepts ASCII bytes 1--127 and keys of at most 254 bytes. The paper permits strings up to 255 bytes; our smaller limit is a conservative contract shared with the native HOT path. Keys are filtered rather than truncated or transliterated. Prefix-related keys remain valid, and the terminating zero used by native string representations is not a data byte.
+
+A learned-node item is one 64-bit word. It represents an empty position, a single owned record, a compact leaf, a learned child, or an embedded native HOT root. Learned-child items also encode a prefix-length byte. The implementation relies on the supported 48-bit userspace pointer representation and verifies packing assumptions. A node stores its construction-time common prefix, cached rolling-hash state, local model, item array, current record count, and construction count. Ownership is explicit: releasing an item releases its owned record or subtree.
+
+For a group with $n$ keys, we allocate $n$ interior items and two reserved endpoints. The PDF specifies the endpoint behavior but does not prescribe this exact fanout. A query lexicographically below or above the stored common prefix selects the corresponding endpoint. Otherwise, HPT prediction and local normalization select one interior item directly. We do not add a boundary-string search around the predicted position.
+
+\subsection{HPT and Local Linear Prediction}
+The global HPT has 1024 rows and 128 character columns, with two doubles per cell: conditional probability and preceding-character CDF. Its retained cell payload is therefore $1024\cdot128\cdot16=2$ MiB. Each row combines prefixes mapping to the same hash bucket. If $C_{r,c}$ is the training count for character $c$ following a prefix in row $r$, we compute
+\begin{equation}
+ p_{r,c}=\frac{C_{r,c}}{\sum_a C_{r,a}},\qquad
+ F_r(c)=\sum_{a<c}p_{r,a}.
+\end{equation}
+Unobserved rows remain zero. In the implementation, probability is derived from adjacent CDF boundaries to keep the stored interval consistent with the accumulated CDF.
+
+We choose the unsigned 64-bit rolling hash $h\leftarrow131h+c$, with row $h\bmod1024$. The row is determined by the prefix \emph{before} the current character. The PDF does not specify a particular hash function. HPT training samples
+\begin{equation}
+ \min\left(N,\max\left(262144,\left\lceil0.1N\right\rceil\right)\right)
+\end{equation}
+keys uniformly using seed 42, then sorts the sample. Thus the sampling fraction is greater than 10\% for some small inputs. The paper's 1\% is an example rather than a mandatory constant.
+
+Let $P$ be the stored construction prefix of a node. Prediction skips $P$ as a distinguishing component, but starts from the hash state $h(P)$. With accumulator $x=0$ and remaining mass $q=1$, the suffix recurrence for each character $c$ is
+\begin{equation}
+ \begin{aligned}
+ x&\leftarrow x+qF_{h\bmod1024}(c),\\
+ q&\leftarrow q p_{h\bmod1024,c},\qquad h\leftarrow131h+c.
+ \end{aligned}
+\end{equation}
+All suffix characters are processed, following Algorithm 1 of the PDF. We use extended precision for accumulation, then convert and clamp the result to $[0,1]$. This changes numerical evaluation, not the recurrence. The authors' released engine remains a separate implementation with its own HPT behavior and calibration constants.
+
+For local endpoint coordinates $x_{\min}<x_{\max}$, our centered model computes $y=(x-x_{\min})/(x_{\max}-x_{\min})$. The selected interior position is
+\begin{equation}
+ j=1+\min\{n-1,\max\{0,\lfloor ny\rfloor\}\}.
+\end{equation}
+Centered arithmetic avoids cancellation in the equivalent slope/intercept form. Equal or nonfinite endpoints, inseparable groups, and reversed integer partitions trigger a defensive HOT fallback. We do not repair CDF coordinates independently during build, because query routing must use the same prediction function.
+
+\begin{algorithm}[t]
+\caption{Construct a group using the implemented PDF mechanisms}
+\label{alg:build}
+\begin{algorithmic}[1]
+\Function{Build}{$G,H,f_r$}
+ \State $n\gets |G|$ \Comment{$G$ sorted and unique}
+ \If{$n=0$} \State \Return empty item \EndIf
+ \If{$n=1$} \State \Return owned single-record item \EndIf
+ \If{$n\le16$} \State \Return sorted compact leaf \EndIf
+ \If{$\widehat C_{\rm HOT}(G,f_r)<\widehat C_{\rm LIT}(G,f_r)$}
+  \State \Return native HOT subtrie of $G$
+ \EndIf
+ \State $P\gets\lcp(G_1,G_n)$; compute HPT coordinates
+ \State Fit local normalization; allocate $n+2$ items
+ \If{endpoints/partition cannot be used safely}
+  \State \Return native HOT subtrie of $G$
+ \EndIf
+ \For{each occupied interior group $G_j$}
+  \If{$|G_j|>n/2$}
+   \State item[$j$] $\gets$ HOT$(G_j)$
+  \Else
+   \State item[$j$] $\gets$ \Call{Build}{$G_j,H,f_r$}
+  \EndIf
+ \EndFor
+ \State \Return learned node with prefix $P$ and items
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Collisions, Compact Leaves, and Scans}
+Keys predicted into the same slot are represented by a child structure, not searched within a prediction-error window. Small groups become compact leaves, and larger groups are recursively modeled or stored in HOT. We implement the paper's rule that a collision containing more than half the parent group's keys becomes a HOT child. Together with defensive fallback, this prevents non-progressing learned construction.
+
+A compact leaf holds at most 16 key-ordered h-pointers. Each word contains a 16-bit stored hash and a 48-bit pointer to an owned key/value entry. The array uses exactly one word per retained key, so it uses at most 128 bytes for h-pointers alone; headers, key/value storage, alignment, and allocator overhead are additional. Lookup first compares hashes and dereferences full keys only for candidates. Hash equality never establishes key equality.
+
+The chosen compact-key hash XORs the key length with bytes at three length-dependent positions. For accepted keys, all operands are less than 256, so the result has at most 256 distinct values despite its 16-bit field. This static property does not establish a measured collision rate. Full-key verification preserves correctness, but we cannot infer the paper's idealized 16-bit false-positive behavior for this particular formula.
+
+The ordered cursor keeps a path stack across learned nodes, visits child slots in order, and uses lazy native HOT traversal. Compact-leaf entries are already sorted. The cursor returns borrowed views rather than copying each key; an owning \texttt{scan()} is a convenience API. Mutation invalidates cursors, and scans run under the single-client contract. Separate probes and reference-map tests check lower bounds, returned keys, order, and payloads.
+
+\subsection{GPKL and PMSS Calibration}
+GPKL measures distinguishing characters beyond a group's shared prefix. For sorted keys $s_1,\ldots,s_n$, let $p=\lcp(s_1,s_n)$ and let $a_i$ be the maximum LCP with the available immediate neighbors. For $n\ge2$, we implement the paper's Equation 4 as
+\begin{equation}
+ \gpkl(G)=\frac1n\sum_{i=1}^{n}(a_i+1-p).
+\end{equation}
+Singleton GPKL is zero. The additional character can be a conceptual terminator when one key prefixes another; no out-of-bounds byte is read. For example, \texttt{car}, \texttt{cat}, and \texttt{dog} have distinguishing lengths 3, 3, and 1, giving GPKL $7/3$. Prepending the same prefix to every key does not change this value. The local statistic averages GPKL across disjoint groups of 32, including a final short group.
+
+PMSS estimates four costs: LIT and HOT read latency and insertion latency. For structure $T$ and read fraction $f_r$, selection uses the paper's Equation 5:
+\begin{equation}
+ \widehat C_T(g,n,f_r)=f_r\widehat R_T(g,n)
+                 +(1-f_r)\widehat W_T(g,n).
+\end{equation}
+We interpolate bilinearly in GPKL and $\log_2 n$, clamp outside the measured bounds, and choose the lower estimate. Selection occurs during bulkload, compact-leaf promotion, and subtree resizing. Workload fractions are supplied explicitly; we do not implement an online traffic estimator.
+
+Our calibration generator follows the PDF's dictionary/shared-substring procedure. It creates 10,000 random dictionary strings of length 2--6, generates sorted random keys, and inserts shared dictionary substrings into adjacent groups until a target GPKL is approached. Modified groups are merged back into sorted order. Initial lengths 12--20, printable bytes 33--126, seed 42, and tolerance $\max(0.125,2/n)$ are documented choices where the PDF leaves details open. Unreachable targets or failed pure-LIT construction prevent publication rather than produce invented costs.
+
+For each point, read trials build all $n$ keys and issue 200,000 uniform successful queries. Separate insert trials build a random half and insert the remainder. Each structure has three trials, and four median costs are exported after correctness checks. The pure-LIT calibration disables the hybrid collision rule and must finish with zero HOT subtries. Table loading and PMSS read fractions 0, 0.5, and 1 are validated before atomic publication.
+
+The primary profile measures GPKL $\{5,9,13,17,21\}$ and sizes $2^{\{4,8,12,16,20,22,23\}}$: 35 points and 210 raw structure/trial records. This is partial coverage of the paper's 220-point grid, not a full calibration reproduction. The later 100-point experiment is evaluated separately in Section~\ref{sec:density}.
+
+\subsection{Updates, Rebuilding, and Cost Analysis}
+An update changes the stored payload. Insertion descends to the selected item and inserts into a leaf or HOT subtrie, or promotes a full leaf. Our chosen growth rule rebuilds a structure when the prospective insertion doubles its construction count. Learned nodes also rebuild when they shrink to half that count, and sufficiently small structures collapse into compact storage. Native HOT integration uses a tombstone/delete-list policy and reconstruction when tombstones reach a chosen 25\% threshold. These numerical thresholds are implementation choices, not exact constants prescribed by the PDF.
+
+Replacements are prepared before committing the mutation. If allocation fails, the old subtree and ancestor counts remain intact. \texttt{rebuild()} retains the current HPT, whereas \texttt{retrain()} prepares a new sampled HPT and rebuilt tree together. The PDF's automatic latency-triggered distribution refresh and optimistic-lock concurrency are omitted. Our implementation therefore supports explicit adaptation and single-client correctness, not concurrent scaling or automatic workload tracking.
+
+HPT training costs $O(\sum_{s\in S}|s|+HA)$ for sample $S$, $H=1024$, and $A=128$. Prediction costs time linear in the processed suffix. A lookup through $h$ learned levels costs $O(hL)$ character/model work for maximum key length $L$, plus its final compact-leaf or HOT search. A leaf has at most 16 hash tests, followed by comparisons on matching candidates. A scan adds traversal and output work to its initial lower-bound descent.
+
+Rebuilding an $m$-key subtree requires an ordered snapshot and a new structure; old and new storage coexist until commit. It can therefore dominate an individual insertion even when growth is amortized. The paper provides logarithmic non-trie height and amortized mutation analyses~\cite{yang2024lits}; our tests are not a proof of those bounds for all distributions. We instead verify routing and mutation invariants on tested inputs and record the actual construction and timing behavior.
+

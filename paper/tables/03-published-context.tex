@@ -1,0 +1,14 @@
+% Verified baseline values; verify the evidence before changing numbers.
+\begin{table}[t]
+\caption{Published context and large local read results (Mops/s). Paper values are approximate Figure 8a readings for different inputs/hardware; they are not paired performance targets. $N$ is in millions.}
+\label{tab:paper}
+\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule Dataset & \shortstack{Local\\$N$} & \shortstack{Paper\\$N$} & \shortstack{Paper\\LITS} & \shortstack{Local\\authors} & \shortstack{Local\\ours}\\\midrule
+Address & 48.24 & 34 & 2.80 & 1.815 & 1.354 \\
+Wiki & 47.51 & 43 & 2.46 & 1.767 & 1.345 \\
+DBLP & 8.29 & 7 & 2.07 & 1.809 & 1.502 \\
+URL subset & 8.29 & 63 & 1.38 & 1.878 & 1.585 \\
+\bottomrule
+\end{tabular}
+\end{table}

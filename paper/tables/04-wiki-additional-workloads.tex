@@ -1,0 +1,18 @@
+% Verified baseline values; verify the evidence before changing numbers.
+\begin{table}[t]
+\caption{Additional primary workloads on Wiki-1M, in million logical requests/s. Authors means authors-native. N/A is unsupported. Scan requests return 1--100 rows.}
+\label{tab:mixed}
+\centering\footnotesize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lrrrrrr}
+\toprule Work & Ours & Authors & HOT & ART & SIndex & RSS\\\midrule
+A & 1.627 & 2.558 & 3.839 & 2.776 & 0.473 & N/A \\
+B & 2.756 & 3.427 & 4.098 & 3.038 & 0.505 & N/A \\
+D & 3.853 & 4.800 & 5.423 & 4.247 & 0.519 & N/A \\
+E & 0.587 & 0.793 & 0.895 & N/A & 0.140 & N/A \\
+F & 1.382 & 2.131 & 2.913 & 2.189 & 0.410 & N/A \\
+Zipf & 5.774 & 7.906 & 8.257 & 7.613 & 2.105 & 4.208 \\
+Scan & 0.691 & 0.964 & 1.035 & N/A & 0.253 & N/A \\
+Delete & 0.604 & 1.415 & 1.511 & 2.035 & 0.966 & N/A \\
+\bottomrule
+\end{tabular}
+\end{table}
