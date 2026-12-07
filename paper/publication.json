@@ -1,15 +1,55 @@
 {
   "publication_date": "2026-12-06",
-  "pages": 9,
+  "report_revision": "final-member-submissions",
   "source_base": "5cfd809e33aa7e041f7bb82b180964b334a36238",
-  "publication_scope": "Latest report and frozen measured-code/data/results companion; later local code changes preserved separately.",
+  "publication_scope": "Three supplied final member PDFs, unchanged; frozen measured-code/data/results companion preserved.",
   "release_url": "https://github.com/mopi-fsu/lits-reproduction/releases/tag/cop5725-final-report-2026-12-06",
   "new_performance_experiments": false,
-  "assets": [
+  "final_reports": [
+    {
+      "member": "Md Mehrab Hossain Opi",
+      "original_filename": "Database_Project (6).pdf",
+      "name": "COP5725_LITS_Final_Report_Md_Mehrab_Hossain_Opi.pdf",
+      "path": "paper/final-reports/COP5725_LITS_Final_Report_Md_Mehrab_Hossain_Opi.pdf",
+      "bytes": 524595,
+      "sha256": "74e2159ba61e3cb8212482cc34e43f22eab8f061f38eada8a84fdec06a5faea0",
+      "git_blob_sha1": "b1264cce48821e81893b3fc7ceb294dda92fe705",
+      "pages": 9
+    },
+    {
+      "member": "Taskia Taher Oyshi",
+      "original_filename": "Database_Project (5).pdf",
+      "name": "COP5725_LITS_Final_Report_Taskia_Taher_Oyshi.pdf",
+      "path": "paper/final-reports/COP5725_LITS_Final_Report_Taskia_Taher_Oyshi.pdf",
+      "bytes": 520767,
+      "sha256": "666f51bcdf5b42b1ef6ee2ac29d3e1c8544e55ce593882719918769768f37c1b",
+      "git_blob_sha1": "253473849a95a048042c10850bc62a077ec20239",
+      "pages": 9
+    },
+    {
+      "member": "Bach Nguyen",
+      "original_filename": "Database_Project (4).pdf",
+      "name": "COP5725_LITS_Final_Report_Bach_Nguyen.pdf",
+      "path": "paper/final-reports/COP5725_LITS_Final_Report_Bach_Nguyen.pdf",
+      "bytes": 525848,
+      "sha256": "dac39c435e5fe9ae7aad1dcc705f5a6a65dffe30d316430c8adece2001d2518e",
+      "git_blob_sha1": "77969423eda6754f805e31751202613431dab747",
+      "pages": 9
+    }
+  ],
+  "final_report_checksums": "paper/final-reports/SHA256SUMS_final_reports.txt",
+  "final_report_provenance": "paper/final-reports/report-manifest.json",
+  "source_status": "Repository LaTeX and LaTeX release archives are earlier boilerplate sources; final Overleaf source was not supplied with these PDFs.",
+  "retained_release_assets": [
     {
       "name": "COP5725_LITS_ACM_LaTeX.zip",
       "bytes": 231438,
       "sha256": "47642d7a6e2484ca3d468b89c68073917ed66351224b9f758d3c30eb05547a87"
+    },
+    {
+      "name": "COP5725_LITS_ACM_LaTeX_r1.zip",
+      "bytes": 231672,
+      "sha256": "a7b2ee9ec2e5630c09a863cd4ff1306e365670f283d523065848ba8d9c2540fc"
     },
     {
       "name": "COP5725_LITS_Figures_Tables.zip",
@@ -17,32 +57,19 @@
       "sha256": "39d17b395d9b360472589bab20458217a13845ff13f38f682662529a63041b5e"
     },
     {
-      "name": "COP5725_LITS_Final_Report_Opi.pdf",
-      "bytes": 175893,
-      "sha256": "858553ebef840289ec0a3641f713248c732a998c93cbca4c1e9fad184980b52f"
-    },
-    {
       "name": "COP5725_LITS_reproducibility.zip",
       "bytes": 77477063,
       "sha256": "d94203abe2b66daad95748cc9b8bf5bf5f359760e9a87499f9fefa6b63f6de50"
-    }
-  ],
-  "all_nine_pages_visually_reviewed": true,
-  "report_revision": "r1",
-  "revision_note": "Added versioned artifact-release and direct companion download links; measurements unchanged.",
-  "current_report_asset": "COP5725_LITS_Final_Report_Opi_r1.pdf",
-  "current_source_asset": "COP5725_LITS_ACM_LaTeX_r1.zip",
-  "current_checksum_asset": "SHA256SUMS_r1.txt",
-  "revision_assets": [
-    {
-      "name": "COP5725_LITS_Final_Report_Opi_r1.pdf",
-      "size": 176413,
-      "sha256": "43ef515b3359487a1cb162994af2f8759226e3dbdfb3a0267a5a9aac157c1ad3"
     },
     {
-      "name": "COP5725_LITS_ACM_LaTeX_r1.zip",
-      "size": 231672,
-      "sha256": "a7b2ee9ec2e5630c09a863cd4ff1306e365670f283d523065848ba8d9c2540fc"
+      "name": "SHA256SUMS.txt",
+      "bytes": 390,
+      "sha256": "b922976df5782b635cb4bd7529ee06703478a5eeb458ee72114f780304b979c9"
+    },
+    {
+      "name": "SHA256SUMS_r1.txt",
+      "bytes": 396,
+      "sha256": "307ce54d86f64d9a93d1af5088648e8cfe9e3186b8059d00d4c468d03087e926"
     }
   ]
 }
