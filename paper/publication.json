@@ -27,5 +27,22 @@
       "sha256": "d94203abe2b66daad95748cc9b8bf5bf5f359760e9a87499f9fefa6b63f6de50"
     }
   ],
-  "all_nine_pages_visually_reviewed": true
+  "all_nine_pages_visually_reviewed": true,
+  "report_revision": "r1",
+  "revision_note": "Added versioned artifact-release and direct companion download links; measurements unchanged.",
+  "current_report_asset": "COP5725_LITS_Final_Report_Opi_r1.pdf",
+  "current_source_asset": "COP5725_LITS_ACM_LaTeX_r1.zip",
+  "current_checksum_asset": "SHA256SUMS_r1.txt",
+  "revision_assets": [
+    {
+      "name": "COP5725_LITS_Final_Report_Opi_r1.pdf",
+      "size": 176413,
+      "sha256": "43ef515b3359487a1cb162994af2f8759226e3dbdfb3a0267a5a9aac157c1ad3"
+    },
+    {
+      "name": "COP5725_LITS_ACM_LaTeX_r1.zip",
+      "size": 231672,
+      "sha256": "a7b2ee9ec2e5630c09a863cd4ff1306e365670f283d523065848ba8d9c2540fc"
+    }
+  ]
 }

@@ -15,3 +15,7 @@ Root repository HEAD alone is not the frozen measured source tree; follow the
 companion archive and its source fingerprints when reproducing the study.
 
 No new performance experiments were run to prepare this publication.
+
+Report revision r1 adds the explicit versioned release and direct companion
+archive links in Section 7 and the bibliography. Measurements and the 74 MiB
+reproduction archive are unchanged. The original report assets remain available.
