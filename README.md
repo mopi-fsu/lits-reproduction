@@ -3,6 +3,21 @@
 An independent course implementation and experimental reproduction of
 **LITS: An Optimized Learned Index for Strings** (Yang and Chen, PVLDB 2024).
 
+## Final report and reproducibility publication
+
+The [December 6 report source](paper/README.txt) and the
+[final-report release](https://github.com/mopi-fsu/lits-reproduction/releases/tag/cop5725-final-report-2026-12-06)
+provide the latest ACM SIG-style paper, editable LaTeX, reusable figures/tables,
+and the completed experimental evidence. The release companion contains frozen
+measured code, the four exact prepared 1M-key inputs, full primary and supplemental
+results, and SHA-256 manifests. Published paper values, authors-local measurements
+and our local reproduction remain explicitly separate.
+
+The repository's root implementation below is an earlier integration base.
+Use the release's frozen source and manifests to reproduce the reported results;
+root HEAD alone does not identify the measured implementation. Later local
+implementation changes have not been folded into this report publication.
+
 **Status: model prediction, initial core, compact leaf, and HOT subtrie implemented.** Prefix
 length, GPKL, local GPKL, HPT training/string-CDF prediction, local linear prediction,
 core ownership/validation, routing helpers, empty/single-record index operations,

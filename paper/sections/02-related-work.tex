@@ -1,0 +1,16 @@
+% BASELINE DRAFT: the assigned member should verify, rewrite and edit this section.
+% Preserve verified evidence, citations and distinctions between measurement sets.
+% Section owner: assign in WRITING_ASSIGNMENTS.csv.
+\section{Related Work}
+\paragraph{Traditional string indexes.}
+ART adapts radix-tree node representations to the number of children and uses path compression to reduce space and traversal overhead~\cite{leis2013art}. It supports ordered access while retaining exact trie navigation. HOT instead combines discriminative key bits into compound nodes, reducing height and using efficient bit extraction and SIMD operations~\cite{binna2018hot}. These approaches establish strong baselines: a learned model must save enough traversal or comparison work to compensate for its inference cost. We use actual upstream ART and HOT engines rather than replacements based on a standard container.
+
+\paragraph{Updatable learned indexes.}
+ALEX uses gapped data arrays, model-based insertion, and adaptive expansion or retraining to support changing numerical data; an inaccurate prediction is corrected by local search~\cite{ding2020alex}. LIPP takes a different approach: keys colliding at a predicted slot are placed in a child node, avoiding a separate last-mile correction search~\cite{wu2021lipp}. LITS builds on this collision-driven organization and adds a string-specific model. ALEX and the original LIPP are background for the design, not numerical substitutes for string baselines in our experiments.
+
+\paragraph{Learned indexes for strings.}
+SIndex groups strings by shared prefixes and models their distinguishing partial keys, with mechanisms supporting updates and background maintenance~\cite{wang2020sindex}. RSS organizes radix splines over portions of strings and bounds the final search; its design also describes a hash-based lookup accelerator~\cite{spector2021rss}. Unlike collision-driven LITS, these designs retain correction or last-mile work around model predictions. Our RSS comparator is specifically the LITS authors' released reimplementation with two-gram HOPE encoding, not a claim to have obtained the original RSS authors' implementation.
+
+\paragraph{Position of this project.}
+LITS combines HPT prediction, collision handling, compact storage, and a learned/trie hybrid~\cite{yang2024lits}. We implement and evaluate that combination rather than propose another index. Workload mixes follow the YCSB framework~\cite{cooper2010ycsb}, with explicit local choices where the paper does not completely specify operation generation. Our analysis therefore separates agreement on mechanisms, local relative performance, and untested published claims.
+

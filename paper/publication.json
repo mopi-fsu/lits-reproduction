@@ -1,0 +1,31 @@
+{
+  "publication_date": "2026-12-06",
+  "pages": 9,
+  "source_base": "5cfd809e33aa7e041f7bb82b180964b334a36238",
+  "publication_scope": "Latest report and frozen measured-code/data/results companion; later local code changes preserved separately.",
+  "release_url": "https://github.com/mopi-fsu/lits-reproduction/releases/tag/cop5725-final-report-2026-12-06",
+  "new_performance_experiments": false,
+  "assets": [
+    {
+      "name": "COP5725_LITS_ACM_LaTeX.zip",
+      "bytes": 231438,
+      "sha256": "47642d7a6e2484ca3d468b89c68073917ed66351224b9f758d3c30eb05547a87"
+    },
+    {
+      "name": "COP5725_LITS_Figures_Tables.zip",
+      "bytes": 79199,
+      "sha256": "39d17b395d9b360472589bab20458217a13845ff13f38f682662529a63041b5e"
+    },
+    {
+      "name": "COP5725_LITS_Final_Report_Opi.pdf",
+      "bytes": 175893,
+      "sha256": "858553ebef840289ec0a3641f713248c732a998c93cbca4c1e9fad184980b52f"
+    },
+    {
+      "name": "COP5725_LITS_reproducibility.zip",
+      "bytes": 77477063,
+      "sha256": "d94203abe2b66daad95748cc9b8bf5bf5f359760e9a87499f9fefa6b63f6de50"
+    }
+  ],
+  "all_nine_pages_visually_reviewed": true
+}

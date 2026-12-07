@@ -1,0 +1,19 @@
+% BASELINE DRAFT: the assigned member should verify, rewrite and edit this section.
+% Preserve verified evidence, citations and distinctions between measurement sets.
+% Section owner: assign in WRITING_ASSIGNMENTS.csv.
+\section{Introduction}
+String indexes must navigate keys whose lengths and distinguishing prefixes vary substantially. A comparison can inspect many bytes, and following a pointer to the next key or node can incur another dependent memory access. These costs complicate the use of learned indexes: a predicted position is useful only if computing and correcting the prediction costs less than ordinary index traversal. Shared prefixes are particularly important because they can make a short numerical representation insufficient to distinguish nearby strings.
+
+LITS addresses this problem with a global Hash-enhanced Prefix Table (HPT), per-node linear normalization, collision-driven child construction, compact leaves, and HOT subtries selected by a performance model~\cite{yang2024lits}. The abstract of the paper reports maximum point-operation improvements of $2.43\times$ over HOT and $2.27\times$ over ART, together with comparable scan performance. Those maxima describe the published experiments; they are not targets that every independent workload should attain. Our research question is whether an implementation of the published mechanisms shows similar relative performance trends when evaluated independently on public data and commodity hardware.
+
+This is an implementation and reproduction project. We use the PDF as the algorithmic specification and the released program as a separate comparison engine. A detail appearing only in the released source is not automatically an additional requirement of the PDF. Where the paper leaves a parameter or representation unspecified, we document our choice rather than presenting it as a prescribed constant. We also distinguish functional implementation from successful reproduction of a performance claim.
+
+The project makes three concrete contributions:
+\begin{itemize}
+ \item A C++17 implementation covering HPT prediction, model nodes, compact leaves, GPKL, PMSS, native HOT, and the supported ordered operations.
+ \item A common workload and correctness harness comparing our implementation with the authors' release and four external index designs. The primary study contains 864 accepted timing trials and preserves unavailable configurations explicitly.
+ \item Structural analyses and controlled studies of hardware and calibration density. These studies retain their own code identities and controls instead of replacing earlier results.
+\end{itemize}
+
+Our principal finding is that implementing the mechanisms does not, by itself, reproduce a general speed advantage. Direct HOT or ART often leads in the local workloads. Our read performance is closer to the authors' local implementation than our insertion performance, and PMSS frequently chooses an all-HOT root. Later experiments confirm that calibration can alter choices, but that a denser table can also make performance worse. These outcomes motivate careful reporting of code, data, configuration, and measurement scope.
+

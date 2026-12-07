@@ -1,0 +1,22 @@
+% Workload definitions extracted from the reviewed Evaluation source.
+\begin{table}[t]
+\caption{Workload definitions. Initial size is a fraction of the prepared input size $N$. Each workload issues 20M logical requests, except insertion and deletion, which issue $N/2$ requests.}
+\label{tab:workloads}
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabularx}{\columnwidth}{@{}llX@{}}
+\toprule
+Workload & Initial size & Timed requests\\
+\midrule
+C & $N$ & Uniform successful point reads\\
+Insert & $N/2$ & Insert each held-out key once, in random order\\
+A & $0.8N$ & 50\% reads, 50\% upserts\\
+B & $0.8N$ & 95\% reads, 5\% upserts\\
+D & $0.8N$ & 95\% latest-key reads (Zipf 0.99), 5\% insert candidates\\
+E & $0.8N$ & 95\% scans of 1--100 rows, 5\% insert candidates\\
+F & $0.8N$ & 50\% reads, 50\% read-modify-write\\
+Z & $N$ & Read-only Zipf 1.0 over sorted key ranks\\
+Scan & $N$ & Uniform known starts, scans of 1--100 rows\\
+Delete & $N$ & Delete a random half of the existing keys\\
+\bottomrule
+\end{tabularx}
+\end{table}

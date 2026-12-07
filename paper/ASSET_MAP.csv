@@ -1,0 +1,9 @@
+kind,label,file,source
+table,tab:workloads,tables/00-workloads.tex,Reviewed Evaluation: local operation generator definitions
+table,tab:studies,tables/01-evidence-sets.tex,original technical-content.tex: tab:studies
+table,tab:data,tables/02-datasets.tex,original technical-content.tex: tab:data
+table,tab:paper,tables/03-published-context.tex,original technical-content.tex: tab:paper
+table,tab:mixed,tables/04-wiki-additional-workloads.tex,original technical-content.tex: tab:mixed
+table,tab:structure,tables/05-dblp-build-memory-height.tex,original technical-content.tex: tab:structure
+table,tab:density,tables/06-calibration-density.tex,original technical-content.tex: tab:density
+figure,fig:point,figures/point-operations.tex,original technical-content.tex: fig:point
